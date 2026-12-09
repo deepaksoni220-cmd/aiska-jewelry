@@ -6,6 +6,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
+        ring: resolve(__dirname, 'diamond-ring.html'),
         about: resolve(__dirname, 'about-us.html'),
         contact: resolve(__dirname, 'contact-us.html'),
         privacy: resolve(__dirname, 'privacy-policy.html'),

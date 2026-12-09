@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3D Diamond Ring Studio — Aiska Signature Jewellery · Vancouver, Canada</title>
+<meta name="description" content="Design your bespoke 14k–22k gold and GIA diamond engagement ring in 3D at Aiska Signature Jewellery.">
+<meta name="theme-color" content="#efe9e2">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/assets/policy.css">
+<style>
+.ring-studio{display:grid;grid-template-columns:1.25fr 1fr;gap:2.5rem;align-items:start;margin-bottom:4rem}
+.stage-wrap{position:relative;aspect-ratio:1/1;border:1px solid var(--rule);background:radial-gradient(circle at 50% 42%,#faf6f0 0%,#e5dbd0 100%);overflow:hidden}
+#ringCanvas{width:100%;height:100%;display:block;cursor:grab}
+#ringCanvas:active{cursor:grabbing}
+.stage-hud{position:absolute;left:1rem;right:1rem;bottom:1rem;display:flex;justify-content:space-between;align-items:center;pointer-events:none;color:var(--ink-60)}
+.stage-hud button{pointer-events:auto;padding:.45rem .85rem;border-radius:99px;border:1px solid var(--rule);background:rgb(239 233 226 / .85);backdrop-filter:blur(6px);color:var(--ink);cursor:pointer}
+.stage-hud button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.cfg{display:flex;flex-direction:column;gap:1.5rem;padding:1.75rem;border:1px solid var(--rule);background:var(--paper-hi)}
+.cfg-group{display:flex;flex-direction:column;gap:.65rem;padding-bottom:1.25rem;border-bottom:1px solid var(--rule-soft)}
+.cfg-group:last-of-type{border-bottom:0;padding-bottom:0}
+.cfg-label{display:flex;justify-content:space-between;color:var(--ink-60)}
+.cfg-label b{color:var(--ink);font-weight:400}
+.swatches{display:flex;flex-wrap:wrap;gap:.5rem}
+.swatch{display:inline-flex;align-items:center;gap:.45rem;padding:.48rem .85rem;border-radius:99px;border:1px solid var(--rule);background:var(--paper);color:var(--ink-80);cursor:pointer;transition:border-color var(--hover),background var(--hover),color var(--hover)}
+.swatch i{width:.75rem;height:.75rem;border-radius:50%;border:1px solid rgb(21 17 12 / .2);display:inline-block}
+.swatch.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.opts{display:flex;flex-wrap:wrap;gap:.45rem}
+.opt{padding:.48rem .85rem;border-radius:99px;border:1px solid var(--rule);background:var(--paper);color:var(--ink-80);cursor:pointer;transition:background var(--hover),color var(--hover),border-color var(--hover)}
+.opt.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.cfg-foot{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-top:1.25rem;border-top:1px solid var(--rule)}
+.cfg-price{font-family:var(--f-display);font-size:2.5rem;line-height:1;letter-spacing:-.02em}
+.cfg-cta{display:inline-flex;align-items:center;gap:.6rem;padding:.85rem 1.4rem;border-radius:99px;background:var(--ink);color:var(--paper);border:1px solid var(--ink);transition:background var(--hover),border-color var(--hover)}
+.cfg-cta:hover{background:var(--gilt);border-color:var(--gilt)}
+@media (max-width:960px){.ring-studio{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="/" aria-label="Aiska, home"><img src="/assets/logo.png" alt="Aishka Signature Jewelry"></a>
+  <nav class="links mono" aria-label="Primary">
+    <a href="/">Store</a>
+    <a href="/diamond-ring.html" style="background:var(--ink);color:var(--paper)">Diamond Ring</a>
+    <a href="/#shop">All Products</a>
+    <a href="/about-us.html">About Aiska</a>
+    <a href="/contact-us.html">Contact Us</a>
+  </nav>
+  <a class="back-btn mono" href="/">← Back to Maison</a>
+</header>
+
+<main class="policy-wrap">
+  <div class="policy-head">
+    <span class="eyebrow mono">Interactive 3D Atelier · Vancouver, Canada</span>
+    <h1>Diamond <em>Ring Studio.</em></h1>
+    <p class="lede">Inspect every facet in real-time 3D. Select your solid gold karat or platinum, diamond cut, carat weight, and setting architecture — crafted to order in our Vancouver atelier.</p>
+  </div>
+
+  <section class="ring-studio" aria-label="3D Diamond Ring Customizer">
+    <div class="stage-wrap">
+      <div id="ringCanvas"></div>
+      <div class="stage-hud mono">
+        <span>Drag to rotate · Scroll to zoom</span>
+        <button type="button" id="spinBtn" class="on">Auto-Rotate</button>
+      </div>
+    </div>
+
+    <div class="cfg">
+      <div class="cfg-group">
+        <div class="cfg-label mono"><span>01 · Precious Metal</span><b id="valMetal">18k Yellow Gold</b></div>
+        <div class="swatches mono" id="metalOpts">
+          <button type="button" class="swatch on" data-metal="18k-yg"><i style="background:#e5c372"></i>18k Yellow</button>
+          <button type="button" class="swatch" data-metal="22k-yg"><i style="background:#eab84b"></i>22k Yellow</button>
+          <button type="button" class="swatch" data-metal="18k-rg"><i style="background:#e3a895"></i>18k Rose</button>
+          <button type="button" class="swatch" data-metal="14k-wg"><i style="background:#eceff4"></i>14k White</button>
+          <button type="button" class="swatch" data-metal="plat"><i style="background:#dde2e8"></i>Platinum</button>
+        </div>
+      </div>
+
+      <div class="cfg-group">
+        <div class="cfg-label mono"><span>02 · Diamond Cut</span><b id="valShape">Round Brilliant</b></div>
+        <div class="opts mono" id="shapeOpts">
+          <button type="button" class="opt on" data-shape="round">Round</button>
+          <button type="button" class="opt" data-shape="oval">Oval</button>
+          <button type="button" class="opt" data-shape="pear">Pear</button>
+          <button type="button" class="opt" data-shape="emerald">Emerald</button>
+          <button type="button" class="opt" data-shape="cushion">Cushion</button>
+        </div>
+      </div>
+
+      <div class="cfg-group">
+        <div class="cfg-label mono"><span>03 · Carat Weight</span><b id="valCarat">1.50 ct · VVS1</b></div>
+        <div class="opts mono" id="caratOpts">
+          <button type="button" class="opt" data-ct="1.0">1.00 ct</button>
+          <button type="button" class="opt on" data-ct="1.5">1.50 ct</button>
+          <button type="button" class="opt" data-ct="2.0">2.00 ct</button>
+          <button type="button" class="opt" data-ct="2.5">2.50 ct</button>
+          <button type="button" class="opt" data-ct="3.0">3.00 ct</button>
+        </div>
+      </div>
+
+      <div class="cfg-group">
+        <div class="cfg-label mono"><span>04 · Setting Architecture</span><b id="valStyle">Pavé Cathedral</b></div>
+        <div class="opts mono" id="styleOpts">
+          <button type="button" class="opt" data-style="solitaire">Classic Solitaire</button>
+          <button type="button" class="opt on" data-style="pave">Pavé Cathedral</button>
+          <button type="button" class="opt" data-style="halo">Diamond Halo</button>
+        </div>
+      </div>
+
+      <div class="cfg-foot">
+        <div>
+          <span class="mono" style="color:var(--ink-40);display:block;margin-bottom:.25rem">Estimated Bespoke</span>
+          <div class="cfg-price" id="cfgPrice">$7,450</div>
+        </div>
+        <a class="cfg-cta mono" href="/contact-us.html">Book Viewing →</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-cols">
+    <div><p class="lede">Crafted in Vancouver, <em>worn for life.</em></p></div>
+    <div><h4 class="mono">Maison</h4><a href="/about-us.html">About Aiska</a><a href="/#atelier">Atelier</a><a href="/contact-us.html">Contact Us</a></div>
+    <div><h4 class="mono">Collections</h4><a href="/diamond-ring.html">Diamond Ring</a><a href="/#shop">All Products</a><a href="/jewelry-care.html">Jewelry Care</a></div>
+    <div><h4 class="mono">Policies</h4><a href="/privacy-policy.html">Privacy Policy</a><a href="/return-refund-policy.html">Return &amp; Refund</a><a href="/shipping-policy.html">Shipping Policy</a><a href="/terms-and-conditions.html">Terms &amp; Conditions</a></div>
+  </div>
+  <div class="giant" aria-hidden="true">Aiska<span class="stop">.</span></div>
+  <div class="foot-sub">
+    <span class="sig">signature jewellery</span>
+    <span class="gems">Diamonds - Gems - pearls</span>
+  </div>
+  <div class="foot-bar mono"><span>© 2027 Aiska — Vancouver, Canada · Gold, Diamond, Gemstone &amp; Pearl Jewellery</span><span>Website designed by : <a href="https://digifox.world" target="_blank" rel="noopener noreferrer" style="color:var(--gilt);text-decoration:underline">Digifox.world</a></span></div>
+</footer>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+
+const wrap = document.getElementById('ringCanvas');
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(36, 1, 0.01, 100);
+camera.position.set(1.65, 1.55, 2.85);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.35;
+wrap.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.target.set(0, 0.35, 0);
+controls.minDistance = 1.6;
+controls.maxDistance = 5.5;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 1.1;
+
+function resize() {
+  const w = wrap.clientWidth, h = wrap.clientHeight || w;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false);
+}
+resize();
+window.addEventListener('resize', resize);
+
+// Studio HDR-style environment (adapted from bluenile test_realistic_materials)
+function createStudioEnv() {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 512;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(0.25, '#f6f2eb');
+  g.addColorStop(0.55, '#d2c9be'); g.addColorStop(1, '#585046');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 1024, 512);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(200, 25, 624, 90);
+  ctx.fillRect(40, 120, 130, 260);
+  ctx.fillRect(854, 120, 130, 260);
+  [[300, 110, 18], [420, 95, 22], [512, 85, 28], [620, 95, 22], [724, 110, 18]].forEach(([x, y, r]) => {
+    const rg = ctx.createRadialGradient(x, y, 0, x, y, r);
+    rg.addColorStop(0, '#ffffff'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  });
+  const tex = new THREE.CanvasTexture(c);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const env = pmrem.fromEquirectangular(tex).texture;
+  pmrem.dispose(); tex.dispose();
+  return env;
+}
+
+const envMap = createStudioEnv();
+scene.environment = envMap;
+
+scene.add(new THREE.AmbientLight(0xffffff, 1.1));
+const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(4, 8, 6); scene.add(key);
+const rim = new THREE.DirectionalLight(0xfff5e4, 1.8); rim.position.set(-5, 6, -4); scene.add(rim);
+const fill = new THREE.DirectionalLight(0xffffff, 1.1); fill.position.set(0, -3, 5); scene.add(fill);
+
+const METALS = {
+  '18k-yg': { label: '18k Yellow Gold', color: 0xe6c166, roughness: 0.11, price: 0 },
+  '22k-yg': { label: '22k Yellow Gold', color: 0xebb134, roughness: 0.12, price: 450 },
+  '18k-rg': { label: '18k Rose Gold', color: 0xe2a28b, roughness: 0.11, price: 100 },
+  '14k-wg': { label: '14k White Gold', color: 0xf0f3f8, roughness: 0.09, price: -200 },
+  'plat':   { label: 'Platinum 950', color: 0xe4e8ee, roughness: 0.08, price: 650 }
+};
+
+const metalMat = new THREE.MeshStandardMaterial({
+  color: METALS['18k-yg'].color,
+  metalness: 0.96,
+  roughness: 0.11,
+  envMap,
+  envMapIntensity: 1.65
+});
+
+const diamondMat = new THREE.MeshPhysicalMaterial({
+  color: 0xf8fbff,
+  metalness: 0.02,
+  roughness: 0.01,
+  transmission: 0.78,
+  ior: 2.417,
+  reflectivity: 1.0,
+  clearcoat: 1.0,
+  clearcoatRoughness: 0.01,
+  flatShading: true,
+  envMap,
+  envMapIntensity: 2.9,
+  transparent: true,
+  opacity: 0.98
+});
+
+const ringGroup = new THREE.Group();
+scene.add(ringGroup);
+
+// Band (shank)
+const bandGeo = new THREE.TorusGeometry(0.82, 0.085, 32, 96);
+const bandMesh = new THREE.Mesh(bandGeo, metalMat);
+ringGroup.add(bandMesh);
+
+// Gallery / basket under center stone
+const basketGeo = new THREE.CylinderGeometry(0.24, 0.14, 0.24, 16);
+const basketMesh = new THREE.Mesh(basketGeo, metalMat);
+basketMesh.position.set(0, 0.88, 0);
+ringGroup.add(basketMesh);
+
+// 6 sculpted prongs
+const prongsGroup = new THREE.Group();
+for (let i = 0; i < 6; i++) {
+  const a = (i / 6) * Math.PI * 2;
+  const pGeo = new THREE.CylinderGeometry(0.022, 0.028, 0.34, 12);
+  const p = new THREE.Mesh(pGeo, metalMat);
+  p.position.set(Math.cos(a) * 0.25, 1.0, Math.sin(a) * 0.25);
+  p.rotation.z = -Math.cos(a) * 0.18;
+  p.rotation.x = Math.sin(a) * 0.18;
+  prongsGroup.add(p);
+}
+ringGroup.add(prongsGroup);
+
+// Center Diamond (faceted octahedral/brilliant approximation)
+function createDiamondGeo(shape) {
+  const geo = new THREE.OctahedronGeometry(0.34, 2);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    if (y > 0.16) y = 0.16 + (y - 0.16) * 0.15; // flat table
+    if (y < 0) y *= 1.35; // pavilion depth
+    if (shape === 'oval') z *= 1.32;
+    else if (shape === 'pear') { z *= 1.38; if (z > 0) x *= Math.max(0.35, 1 - z * 0.85); }
+    else if (shape === 'emerald') { x = Math.sign(x) * Math.min(Math.abs(x), 0.24); z *= 1.3; }
+    else if (shape === 'cushion') { x *= 1.08; z *= 1.08; }
+    pos.setXYZ(i, x, y, z);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+const stoneMesh = new THREE.Mesh(createDiamondGeo('round'), diamondMat);
+stoneMesh.position.set(0, 1.07, 0);
+ringGroup.add(stoneMesh);
+
+// Pavé side stones along the upper band
+const paveGroup = new THREE.Group();
+const sideGeo = new THREE.OctahedronGeometry(0.042, 1);
+for (let i = -8; i <= 8; i++) {
+  if (Math.abs(i) < 3) continue;
+  const a = Math.PI / 2 + i * 0.13;
+  const s = new THREE.Mesh(sideGeo, diamondMat);
+  s.position.set(Math.cos(a) * 0.905, Math.sin(a) * 0.905, 0);
+  paveGroup.add(s);
+}
+ringGroup.add(paveGroup);
+
+// Halo stones around center diamond
+const haloGroup = new THREE.Group();
+for (let i = 0; i < 16; i++) {
+  const a = (i / 16) * Math.PI * 2;
+  const h = new THREE.Mesh(sideGeo, diamondMat);
+  h.position.set(Math.cos(a) * 0.42, 1.05, Math.sin(a) * 0.42);
+  haloGroup.add(h);
+}
+haloGroup.visible = false;
+ringGroup.add(haloGroup);
+
+// State & UI
+const state = { metal: '18k-yg', shape: 'round', carat: 1.5, style: 'pave' };
+const SHAPE_NAMES = { round: 'Round Brilliant', oval: 'Oval Brilliant', pear: 'Pear Teardrop', emerald: 'Emerald Cut', cushion: 'Cushion Cut' };
+const STYLE_NAMES = { solitaire: 'Classic Solitaire', pave: 'Pavé Cathedral', halo: 'Diamond Halo' };
+const STYLE_PRICE = { solitaire: 0, pave: 650, halo: 1150 };
+
+function updatePrice() {
+  const base = Math.round(2800 + Math.pow(state.carat, 1.65) * 2100 + METALS[state.metal].price + STYLE_PRICE[state.style]);
+  document.getElementById('cfgPrice').textContent = '$' + base.toLocaleString('en-US');
+}
+
+document.getElementById('metalOpts').addEventListener('click', e => {
+  const btn = e.target.closest('[data-metal]'); if (!btn) return;
+  state.metal = btn.dataset.metal;
+  document.querySelectorAll('#metalOpts .swatch').forEach(b => b.classList.toggle('on', b === btn));
+  const m = METALS[state.metal];
+  metalMat.color.setHex(m.color);
+  metalMat.roughness = m.roughness;
+  document.getElementById('valMetal').textContent = m.label;
+  updatePrice();
+});
+
+document.getElementById('shapeOpts').addEventListener('click', e => {
+  const btn = e.target.closest('[data-shape]'); if (!btn) return;
+  state.shape = btn.dataset.shape;
+  document.querySelectorAll('#shapeOpts .opt').forEach(b => b.classList.toggle('on', b === btn));
+  stoneMesh.geometry.dispose();
+  stoneMesh.geometry = createDiamondGeo(state.shape);
+  document.getElementById('valShape').textContent = SHAPE_NAMES[state.shape];
+});
+
+document.getElementById('caratOpts').addEventListener('click', e => {
+  const btn = e.target.closest('[data-ct]'); if (!btn) return;
+  state.carat = parseFloat(btn.dataset.ct);
+  document.querySelectorAll('#caratOpts .opt').forEach(b => b.classList.toggle('on', b === btn));
+  const sc = 0.8 + (state.carat - 1) * 0.18;
+  stoneMesh.scale.set(sc, sc, sc);
+  prongsGroup.scale.set(sc, 1, sc);
+  haloGroup.scale.set(sc, 1, sc);
+  document.getElementById('valCarat').textContent = state.carat.toFixed(2) + ' ct · VVS1';
+  updatePrice();
+});
+
+document.getElementById('styleOpts').addEventListener('click', e => {
+  const btn = e.target.closest('[data-style]'); if (!btn) return;
+  state.style = btn.dataset.style;
+  document.querySelectorAll('#styleOpts .opt').forEach(b => b.classList.toggle('on', b === btn));
+  paveGroup.visible = state.style === 'pave' || state.style === 'halo';
+  haloGroup.visible = state.style === 'halo';
+  document.getElementById('valStyle').textContent = STYLE_NAMES[state.style];
+  updatePrice();
+});
+
+document.getElementById('spinBtn').addEventListener('click', function() {
+  controls.autoRotate = !controls.autoRotate;
+  this.classList.toggle('on', controls.autoRotate);
+});
+
+updatePrice();
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>
