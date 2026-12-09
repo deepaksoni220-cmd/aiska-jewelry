@@ -60,87 +60,131 @@
       gap: 20px;
     }
 
-    /* HEADER */
-    header {
-      background: #ffffff;
-      border-bottom: 1px solid var(--border-color);
+    /* AISKA STORE HEADER */
+    @font-face {
+      font-family: 'DM Mono';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('/fonts/dmmono.woff2') format('woff2');
+    }
+    .aiska-nav {
       position: sticky;
       top: 0;
       z-index: 100;
-    }
-    .header-inner {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 14px 32px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem clamp(16px, 2.5vw, 40px);
+      background: linear-gradient(to bottom, rgba(239, 233, 226, .97) 0%, rgba(239, 233, 226, .92) 75%, rgba(239, 233, 226, 0) 100%);
+      border-bottom: 1px solid rgba(21, 17, 12, .1);
     }
-    .header-main-bar {
+    .aiska-brand img { height: 2.15rem; width: auto; display: block; }
+    .aiska-links {
       display: flex;
-      align-items: center;
-      gap: 32px;
+      gap: .25rem;
+      padding: .25rem;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, .45);
+      border: 1px solid rgba(21, 17, 12, .09);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
     }
-    .logo {
-      font-family: 'Georgia', serif;
-      font-size: 26px;
-      font-weight: bold;
-      color: #151542;
-      letter-spacing: -0.5px;
-      text-decoration: none;
-    }
-    .main-nav-bar {
-      display: flex;
-      gap: 32px;
-      align-items: center;
-    }
-    .nav-btn {
-      text-decoration: none;
-      color: #555965;
-      font-size: 14px;
-      font-weight: 600;
-      letter-spacing: 0.6px;
+    .aiska-links a {
+      font-family: 'DM Mono', ui-monospace, Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: .18em;
       text-transform: uppercase;
-      padding: 6px 0;
-      transition: color 0.15s;
+      padding: .55rem .9rem;
+      border-radius: 99px;
+      color: #15110c;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: opacity .15s;
     }
-    .nav-btn:hover {
-      color: #151542;
-    }
-    .nav-btn.active {
-      color: #151542;
-      border-bottom: 2px solid #151542;
-    }
-    .header-icons {
+    .aiska-links a:hover { opacity: .6; }
+    .aiska-links a.on { background: #15110c; color: #efe9e2; }
+    .aiska-icons {
       display: flex;
-      gap: 18px;
       align-items: center;
+      gap: .25rem;
+      padding: .25rem;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, .45);
+      border: 1px solid rgba(21, 17, 12, .09);
+      backdrop-filter: blur(10px);
     }
-    .hdr-icon-btn {
+    .aiska-ico {
+      width: 2.2rem;
+      height: 2.2rem;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #15110c;
+      text-decoration: none;
       background: none;
-      border: none;
-      color: #151542;
+      border: 0;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 4px;
       position: relative;
+      transition: background .15s, color .15s;
     }
-    .hdr-icon-btn svg {
-      color: #151542;
+    .aiska-ico:hover { background: #15110c; color: #efe9e2; }
+    .aiska-ico svg { width: 1rem; height: 1rem; display: block; }
+    .aiska-mnav {
+      display: none;
+      width: 2.35rem;
+      height: 2.35rem;
+      border-radius: 50%;
+      border: 1px solid #15110c;
+      background: none;
+      color: #15110c;
+      place-items: center;
+      cursor: pointer;
     }
-    .cart-pill-count {
-      background: #151542;
-      color: #fff;
-      border-radius: 10px;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 1px 6px;
-      min-width: 18px;
-      text-align: center;
+    .aiska-mnav b { display: grid; gap: 4px; }
+    .aiska-mnav i { display: block; width: 1rem; height: 1px; background: currentColor; }
+    .aiska-mpanel {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: #efe9e2;
+      color: #15110c;
+      padding: 5.5rem 1.5rem 2rem;
+      display: none;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .aiska-mpanel.open { display: flex; }
+    .aiska-mpanel a {
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+      padding: .85rem 0;
+      border-top: 1px solid rgba(21, 17, 12, .16);
+      font-family: Georgia, serif;
+      font-size: 2rem;
+      color: #15110c;
+      text-decoration: none;
+    }
+    .aiska-mpanel a:last-of-type { border-bottom: 1px solid rgba(21, 17, 12, .16); }
+    .aiska-mpanel .mclose {
+      position: absolute;
+      top: 1.25rem;
+      right: 1.25rem;
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 50%;
+      border: 1px solid #15110c;
+      background: none;
+      font-size: 1.25rem;
+      color: #15110c;
+      cursor: pointer;
+    }
+    @media (max-width: 900px) {
+      .aiska-links { display: none; }
+      .aiska-mnav { display: grid; }
+      .aiska-brand img { height: 1.75rem; }
     }
 
     /* STEP PROGRESS BAR (1 Ring, 2 Diamond, 3 Complete) */
@@ -1118,36 +1162,39 @@
     </div>
   </div>
 
-  <!-- Header -->
-  <header>
-    <div class="header-inner">
-      <div class="header-main-bar">
-        <a href="/" class="logo" aria-label="Aiska, home"><img src="/assets/logo.png" alt="Aishka Signature Jewelry" style="height:36px;width:auto;display:block"></a>
-        <div class="header-icons">
-          <button class="hdr-icon-btn" aria-label="Search">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <span class="hdr-icon-label">Search</span>
-          </button>
-          <button class="hdr-icon-btn" aria-label="Wishlist">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-            <span class="hdr-icon-label">Wishlist</span>
-          </button>
-          <button class="hdr-icon-btn hdr-cart-btn" aria-label="Cart">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-            <span class="hdr-icon-label">Cart</span>
-            <span class="cart-pill-count">0</span>
-          </button>
-        </div>
+  <!-- Aiska Store Header -->
+  <header class="aiska-nav">
+    <a class="aiska-brand" href="/" aria-label="Aiska, home"><img src="/assets/logo.png" alt="Aishka Signature Jewelry"></a>
+    <nav class="aiska-links" aria-label="Primary">
+      <a href="/">Store</a>
+      <a href="/diamond-ring.html" class="on">Diamond Ring</a>
+      <a href="/#shop">All Products</a>
+      <a href="/about-us.html">About Aiska</a>
+      <a href="/contact-us.html">Contact Us</a>
+    </nav>
+    <div style="display:flex;align-items:center;gap:.6rem">
+      <div class="aiska-icons" role="group" aria-label="Account and bag">
+        <a class="aiska-ico" href="/#shop" aria-label="Wishlist" title="Wishlist">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </a>
+        <a class="aiska-ico" href="/#shop" aria-label="Bag" title="Bag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        </a>
+        <a class="aiska-ico" href="/contact-us.html" aria-label="Profile" title="Profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </a>
       </div>
-      <nav class="main-nav-bar">
-        <a href="/" class="nav-btn">Store</a>
-        <a href="/diamond-ring.html" class="nav-btn active">Diamond Ring</a>
-        <a href="/#shop" class="nav-btn">All Products</a>
-        <a href="/about-us.html" class="nav-btn">About Aiska</a>
-        <a href="/contact-us.html" class="nav-btn">Contact Us</a>
-      </nav>
+      <button class="aiska-mnav" type="button" aria-label="Menu" onclick="document.getElementById('aiskaMpanel').classList.add('open')"><b><i></i><i></i></b></button>
     </div>
   </header>
+  <div class="aiska-mpanel" id="aiskaMpanel" aria-label="Mobile Menu">
+    <button class="mclose" type="button" aria-label="Close menu" onclick="document.getElementById('aiskaMpanel').classList.remove('open')">×</button>
+    <a href="/">Store</a>
+    <a href="/diamond-ring.html">Diamond Ring</a>
+    <a href="/#shop">All Products</a>
+    <a href="/about-us.html">About Aiska</a>
+    <a href="/contact-us.html">Contact Us</a>
+  </div>
 
   <!-- Step Bar -->
   <div class="steps-container">
@@ -1491,14 +1538,32 @@
       return MATCAP_MATERIALS[suffix] || MATCAP_MATERIALS.W;
     }
 
+    function applyHeadMetalSafe(mat) {
+      if (headMesh) {
+        headMesh.traverse(child => {
+          if (!child.isMesh) return;
+          let inStone = false;
+          for (let p = child; p; p = p.parent) {
+            if (p === stoneMesh || (p.userData && (p.userData.isStone || p.userData.isMainStone || p.userData.isDecorStone))) {
+              inStone = true;
+              break;
+            }
+          }
+          if (!inStone && !child.name.startsWith('Stone_')) child.material = mat;
+        });
+      }
+      if (stoneMesh && diamondMaterial) {
+        stoneMesh.traverse(c => { if (c.isMesh) c.material = diamondMaterial; });
+      }
+    }
+
     function refreshMaterials() {
       if (shankMesh) {
         const sMat = getMetalMat(selectedBandMetal.suffix);
         shankMesh.traverse(c => { if (c.isMesh) c.material = sMat; });
       }
       if (headMesh) {
-        const hMat = getMetalMat(selectedHeadMetal.suffix);
-        headMesh.traverse(c => { if (c.isMesh && !c.userData.isMainStone && !c.userData.isDecorStone && !c.name.startsWith('Stone_')) c.material = hMat; });
+        applyHeadMetalSafe(getMetalMat(selectedHeadMetal.suffix));
       }
     }
 
@@ -2422,7 +2487,7 @@
     function update3DHeadMetalMaterial() {
       const mat = getMetalMat(selectedHeadMetal.suffix);
       headMaterial = mat;
-      if (headMesh) headMesh.traverse(child => { if (child.isMesh && !child.userData.isMainStone && !child.userData.isDecorStone && !child.name.startsWith('Stone_')) child.material = mat; });
+      applyHeadMetalSafe(mat);
       update3DHud();
       updateStaticImagePreview();
     }
