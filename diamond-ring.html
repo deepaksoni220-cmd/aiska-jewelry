@@ -10,8 +10,9 @@
 <link rel="stylesheet" href="/assets/policy.css">
 <style>
 .ring-studio{display:grid;grid-template-columns:1.25fr 1fr;gap:2.5rem;align-items:start;margin-bottom:4rem}
-.stage-wrap{position:relative;aspect-ratio:1/1;border:1px solid var(--rule);background:radial-gradient(circle at 50% 42%,#faf6f0 0%,#e5dbd0 100%);overflow:hidden}
+.stage-wrap{position:relative;aspect-ratio:1/1;border:1px solid var(--rule);background:radial-gradient(circle at 50% 42%,#f4ede4 0%,#d2c4b2 100%);overflow:hidden}
 #ringCanvas{width:100%;height:100%;display:block;cursor:grab}
+#ringCanvas canvas{width:100%!important;height:100%!important;display:block}
 #ringCanvas:active{cursor:grabbing}
 .stage-hud{position:absolute;left:1rem;right:1rem;bottom:1rem;display:flex;justify-content:space-between;align-items:center;pointer-events:none;color:var(--ink-60)}
 .stage-hud button{pointer-events:auto;padding:.45rem .85rem;border-radius:99px;border:1px solid var(--rule);background:rgb(239 233 226 / .85);backdrop-filter:blur(6px);color:var(--ink);cursor:pointer}
@@ -174,13 +175,15 @@ function createStudioEnv() {
   c.width = 1024; c.height = 512;
   const ctx = c.getContext('2d');
   const g = ctx.createLinearGradient(0, 0, 0, 512);
-  g.addColorStop(0, '#ffffff'); g.addColorStop(0.25, '#f6f2eb');
-  g.addColorStop(0.55, '#d2c9be'); g.addColorStop(1, '#585046');
+  g.addColorStop(0, '#ffffff'); g.addColorStop(0.28, '#e8dfd4');
+  g.addColorStop(0.55, '#6a5e50'); g.addColorStop(0.85, '#1e1812'); g.addColorStop(1, '#15110c');
   ctx.fillStyle = g; ctx.fillRect(0, 0, 1024, 512);
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(200, 25, 624, 90);
   ctx.fillRect(40, 120, 130, 260);
   ctx.fillRect(854, 120, 130, 260);
+  ctx.fillStyle = '#15110c';
+  ctx.fillRect(260, 290, 504, 55);
   [[300, 110, 18], [420, 95, 22], [512, 85, 28], [620, 95, 22], [724, 110, 18]].forEach(([x, y, r]) => {
     const rg = ctx.createRadialGradient(x, y, 0, x, y, r);
     rg.addColorStop(0, '#ffffff'); rg.addColorStop(1, 'rgba(255,255,255,0)');
@@ -219,17 +222,17 @@ const metalMat = new THREE.MeshStandardMaterial({
 });
 
 const diamondMat = new THREE.MeshPhysicalMaterial({
-  color: 0xf8fbff,
-  metalness: 0.02,
+  color: 0xffffff,
+  metalness: 0.08,
   roughness: 0.01,
-  transmission: 0.78,
+  transmission: 0.65,
   ior: 2.417,
   reflectivity: 1.0,
   clearcoat: 1.0,
   clearcoatRoughness: 0.01,
   flatShading: true,
   envMap,
-  envMapIntensity: 2.9,
+  envMapIntensity: 3.4,
   transparent: true,
   opacity: 0.98
 });
