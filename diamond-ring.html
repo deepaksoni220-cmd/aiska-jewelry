@@ -1,380 +1,2494 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>3D Diamond Ring Studio — Aiska Signature Jewellery · Vancouver, Canada</title>
-<meta name="description" content="Design your bespoke 14k–22k gold and GIA diamond engagement ring in 3D at Aiska Signature Jewellery.">
-<meta name="theme-color" content="#efe9e2">
-<link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/assets/policy.css">
-<style>
-.ring-studio{display:grid;grid-template-columns:1.25fr 1fr;gap:2.5rem;align-items:start;margin-bottom:4rem}
-.stage-wrap{position:relative;aspect-ratio:1/1;border:1px solid var(--rule);background:radial-gradient(circle at 50% 42%,#f4ede4 0%,#d2c4b2 100%);overflow:hidden}
-#ringCanvas{width:100%;height:100%;display:block;cursor:grab}
-#ringCanvas canvas{width:100%!important;height:100%!important;display:block}
-#ringCanvas:active{cursor:grabbing}
-.stage-hud{position:absolute;left:1rem;right:1rem;bottom:1rem;display:flex;justify-content:space-between;align-items:center;pointer-events:none;color:var(--ink-60)}
-.stage-hud button{pointer-events:auto;padding:.45rem .85rem;border-radius:99px;border:1px solid var(--rule);background:rgb(239 233 226 / .85);backdrop-filter:blur(6px);color:var(--ink);cursor:pointer}
-.stage-hud button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.cfg{display:flex;flex-direction:column;gap:1.5rem;padding:1.75rem;border:1px solid var(--rule);background:var(--paper-hi)}
-.cfg-group{display:flex;flex-direction:column;gap:.65rem;padding-bottom:1.25rem;border-bottom:1px solid var(--rule-soft)}
-.cfg-group:last-of-type{border-bottom:0;padding-bottom:0}
-.cfg-label{display:flex;justify-content:space-between;color:var(--ink-60)}
-.cfg-label b{color:var(--ink);font-weight:400}
-.swatches{display:flex;flex-wrap:wrap;gap:.5rem}
-.swatch{display:inline-flex;align-items:center;gap:.45rem;padding:.48rem .85rem;border-radius:99px;border:1px solid var(--rule);background:var(--paper);color:var(--ink-80);cursor:pointer;transition:border-color var(--hover),background var(--hover),color var(--hover)}
-.swatch i{width:.75rem;height:.75rem;border-radius:50%;border:1px solid rgb(21 17 12 / .2);display:inline-block}
-.swatch.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.opts{display:flex;flex-wrap:wrap;gap:.45rem}
-.opt{padding:.48rem .85rem;border-radius:99px;border:1px solid var(--rule);background:var(--paper);color:var(--ink-80);cursor:pointer;transition:background var(--hover),color var(--hover),border-color var(--hover)}
-.opt.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.cfg-foot{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-top:1.25rem;border-top:1px solid var(--rule)}
-.cfg-price{font-family:var(--f-display);font-size:2.5rem;line-height:1;letter-spacing:-.02em}
-.cfg-cta{display:inline-flex;align-items:center;gap:.6rem;padding:.85rem 1.4rem;border-radius:99px;background:var(--ink);color:var(--paper);border:1px solid var(--ink);transition:background var(--hover),border-color var(--hover)}
-.cfg-cta:hover{background:var(--gilt);border-color:var(--gilt)}
-@media (max-width:960px){.ring-studio{grid-template-columns:1fr}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Custom Engagement Ring Builder | Aiska Signature Jewellery</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  
+  <!-- Three.js + Loaders (Loaded cleanly from local) -->
+  <script src="/three/three.min.js"></script>
+  <script src="/three/DRACOLoader.js"></script>
+  <script src="/three/GLTFLoader.js"></script>
+  <script src="/three/OrbitControls.js"></script>
+
+  <style>
+    :root {
+      --primary: #151542;
+      --primary-light: #28286e;
+      --text-dark: #151542;
+      --text-muted: #5e6573;
+      --border-color: #e5e8ec;
+      --border-active: #151542;
+      --bg-active: rgba(21, 21, 66, 0.04);
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-family);
+      color: var(--text-dark);
+      background-color: #ffffff;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* TOP ANNOUNCEMENT BAR */
+    .top-promo {
+      background: #f7f8fa;
+      color: #151542;
+      text-align: center;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      border-bottom: 1px solid #ebedf0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .top-promo a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .promo-extra {
+      display: flex;
+      gap: 20px;
+    }
+
+    /* HEADER */
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header-main-bar {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+    .logo {
+      font-family: 'Georgia', serif;
+      font-size: 26px;
+      font-weight: bold;
+      color: #151542;
+      letter-spacing: -0.5px;
+      text-decoration: none;
+    }
+    .main-nav-bar {
+      display: flex;
+      gap: 32px;
+      align-items: center;
+    }
+    .nav-btn {
+      text-decoration: none;
+      color: #555965;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 6px 0;
+      transition: color 0.15s;
+    }
+    .nav-btn:hover {
+      color: #151542;
+    }
+    .nav-btn.active {
+      color: #151542;
+      border-bottom: 2px solid #151542;
+    }
+    .header-icons {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+    }
+    .hdr-icon-btn {
+      background: none;
+      border: none;
+      color: #151542;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px;
+      position: relative;
+    }
+    .hdr-icon-btn svg {
+      color: #151542;
+    }
+    .cart-pill-count {
+      background: #151542;
+      color: #fff;
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      min-width: 18px;
+      text-align: center;
+    }
+
+    /* STEP PROGRESS BAR (1 Ring, 2 Diamond, 3 Complete) */
+    .steps-container {
+      max-width: 1380px;
+      margin: 20px auto 0;
+      padding: 0 32px;
+    }
+    .steps-bar {
+      display: flex;
+      border: 1px solid var(--border-color);
+      border-radius: 40px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .step-item {
+      flex: 1;
+      padding: 14px 20px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 600;
+      color: #8c93a0;
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .step-item:last-child {
+      border-right: none;
+    }
+    .step-item.active {
+      color: #151542;
+      font-weight: 700;
+    }
+    .step-item.active .step-num {
+      color: #151542;
+    }
+    .step-num {
+      font-size: 22px;
+      font-weight: 700;
+      font-family: 'Georgia', serif;
+    }
+
+    /* BREADCRUMB & BACK */
+    .sub-bar {
+      max-width: 1380px;
+      margin: 16px auto 0;
+      padding: 0 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .sub-bar a {
+      color: var(--text-dark);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    /* MAIN CONTAINER: 2-COLUMN LAYOUT */
+    .builder-layout {
+      max-width: 1380px;
+      margin: 24px auto 60px;
+      padding: 0 32px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    /* Mobile Sticky Header (Hidden on Desktop) */
+    .mobile-sticky-header {
+      display: none;
+    }
+    .mobile-sticky-unit {
+      width: 100%;
+    }
+
+    /* LEFT: MEDIA GALLERY (HERO 3D VIEWER + PHOTOS) */
+    .gallery-container {
+      position: sticky;
+      top: 90px;
+    }
+
+    /* VIEW MODE TABS: 3D VIEW vs 2D PHOTOS */
+    .view-mode-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      background: #f1f3f6;
+      padding: 4px;
+      border-radius: 30px;
+      width: fit-content;
+    }
+    .view-tab-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 18px;
+      border-radius: 24px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #555d6d;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.18s ease;
+    }
+    .view-tab-btn:hover {
+      color: #151542;
+    }
+    .view-tab-btn.active {
+      background: #151542;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(21, 21, 66, 0.25);
+    }
+
+    /* HERO 3D VIEWER CONTAINER (PRIMARY HERO) */
+    .hero-3d-box {
+      width: 100%;
+      aspect-ratio: 1.05;
+      background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f6f7f9 70%, #eceef2 100%);
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+    }
+    #threejs-hero-canvas-host {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+    #threejs-hero-canvas-host canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+      touch-action: none;
+    }
+
+    .hero-3d-hud {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .hero-hud-chip {
+      background: rgba(21, 21, 66, 0.88);
+      color: #ffffff;
+      padding: 7px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      backdrop-filter: blur(8px);
+    }
+    .hero-hud-controls {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .hero-hud-btn {
+      background: rgba(255, 255, 255, 0.95);
+      color: #151542;
+      border: 1px solid #d0d4dc;
+      padding: 6px 14px;
+      border-radius: 18px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      transition: all 0.15s;
+    }
+    .hero-hud-btn:hover {
+      background: #151542;
+      color: #ffffff;
+    }
+    .hero-hud-btn.active {
+      background: #151542;
+      color: #ffffff;
+    }
+
+    .hero-3d-drag-hint {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.88);
+      color: #4b5262;
+      padding: 6px 14px;
+      border-radius: 16px;
+      font-size: 11px;
+      font-weight: 600;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid rgba(0,0,0,0.06);
+      backdrop-filter: blur(4px);
+    }
+
+    /* EXACTLY TWO PREVIEWS: 1 3D PREVIEW & 1 STATIC IMAGE PREVIEW */
+    .preview-cards-container {
+      display: flex;
+      gap: 14px;
+      margin-top: 14px;
+      width: 100%;
+    }
+    .preview-card {
+      flex: 1;
+      background: #ffffff;
+      border: 2px solid #e2e5eb;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      user-select: none;
+    }
+    .preview-card:hover {
+      border-color: #151542;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(21, 21, 66, 0.12);
+    }
+    .preview-card.active {
+      border-color: #151542 !important;
+      box-shadow: 0 0 0 2px rgba(21, 21, 66, 0.2), 0 6px 18px rgba(21, 21, 66, 0.1);
+    }
+    .preview-card-media {
+      width: 100%;
+      aspect-ratio: 1.35;
+      position: relative;
+      overflow: hidden;
+      background: #f7f8fa;
+    }
+    .preview-card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+    .preview-card:hover .preview-card-img {
+      transform: scale(1.04);
+    }
+    .preview-badge-pill {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(21, 21, 66, 0.9);
+      color: #ffffff;
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-size: 10.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      backdrop-filter: blur(4px);
+      letter-spacing: 0.4px;
+    }
+    .preview-badge-pill.static {
+      background: rgba(184, 134, 11, 0.92);
+    }
+    .preview-card-caption {
+      padding: 9px 12px;
+      background: #ffffff;
+      border-top: 1px solid #f0f2f5;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .preview-card-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #151542;
+    }
+    .preview-card-desc {
+      font-size: 11px;
+      color: #727a87;
+    }
+
+    /* RIGHT: PRODUCT DETAILS & SELECTORS */
+    .config-sidebar {
+      padding-left: 12px;
+    }
+    .product-title {
+      font-family: 'Georgia', serif;
+      font-size: 32px;
+      line-height: 1.25;
+      color: #151542;
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+    .product-price {
+      font-size: 24px;
+      font-weight: 700;
+      color: #151542;
+      margin-bottom: 6px;
+    }
+    .product-price span.label {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--text-muted);
+      margin-left: 6px;
+    }
+    .price-installment {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+
+    /* SECTION DIVIDERS */
+    .section-block {
+      border-top: 1px solid var(--border-color);
+      padding: 24px 0;
+    }
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #151542;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .section-subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+    .section-subtitle strong {
+      color: #151542;
+      font-weight: 600;
+    }
+
+    /* OPTION GRIDS */
+    .grid-options {
+      display: grid;
+      gap: 12px;
+    }
+    .grid-shapes {
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .grid-heads, .grid-shanks {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    /* OPTION CARDS */
+    .opt-card {
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px 6px 10px;
+      text-align: center;
+      cursor: pointer;
+      background: #ffffff;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+    .opt-card:hover {
+      border-color: #a4a9b3;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(21, 21, 66, 0.08);
+    }
+    .opt-card.selected {
+      border: 2px solid var(--border-active) !important;
+      background: var(--bg-active);
+      box-shadow: 0 0 0 1px var(--border-active);
+    }
+    .opt-card img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      margin-bottom: 8px;
+    }
+    .opt-card .opt-name {
+      font-size: 12px;
+      font-weight: 500;
+      color: #151542;
+      line-height: 1.25;
+    }
+    .opt-card.selected .opt-name {
+      font-weight: 700;
+    }
+
+    /* PILLS (CARAT SIZE) */
+    .pills-container {
+      display: flex;
+      gap: 12px;
+    }
+    .pill-card {
+      flex: 1;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 12px 8px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+    .pill-card:hover {
+      border-color: #a4a9b3;
+    }
+    .pill-card.selected {
+      border: 2px solid var(--border-active) !important;
+      background: #151542;
+      color: #ffffff;
+    }
+
+    /* METAL SWATCH CIRCLES */
+    .metal-circles-container {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+    .metal-circle-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid var(--border-color);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #555;
+      background: #fff;
+      transition: all 0.18s ease;
+      user-select: none;
+      position: relative;
+    }
+    .metal-circle-btn:hover {
+      transform: scale(1.08);
+    }
+    .metal-circle-btn.selected {
+      border: 2px solid var(--border-active);
+      box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--border-active);
+      transform: scale(1.1);
+      font-weight: 700;
+      color: #151542;
+    }
+    .metal-white { background: #f5f6f8; }
+    .metal-yellow { background: #fdf5e2; }
+    .metal-rose { background: #faede9; }
+    .metal-plat { background: #eef1f5; }
+
+    /* ACTION BUTTONS */
+    .cta-container {
+      margin-top: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .btn-choose-diamond {
+      background: #151542;
+      color: #ffffff;
+      border: none;
+      padding: 18px 24px;
+      border-radius: 30px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.2s, transform 0.15s;
+      box-shadow: 0 4px 14px rgba(21, 21, 66, 0.2);
+    }
+    .btn-choose-diamond:hover {
+      background: var(--primary-light);
+      transform: translateY(-2px);
+    }
+    .btn-save-ring {
+      background: #ffffff;
+      color: #151542;
+      border: 1px solid #151542;
+      padding: 16px 24px;
+      border-radius: 30px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .btn-save-ring:hover {
+      background: #f7f8fa;
+    }
+
+    /* BADGES */
+    .delivery-badge {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 24px;
+      padding: 16px;
+      background: #f7f9fc;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #333c48;
+    }
+    .delivery-badge svg {
+      flex-shrink: 0;
+      color: #151542;
+    }
+
+    /* ACCORDION / DETAILS */
+    .details-accordion {
+      margin-top: 28px;
+      border-top: 1px solid var(--border-color);
+    }
+    .accordion-item {
+      border-bottom: 1px solid var(--border-color);
+    }
+    .accordion-header {
+      padding: 18px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: #151542;
+      cursor: pointer;
+    }
+    .accordion-content {
+      padding-bottom: 18px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    /* MOBILE & TABLET RESPONSIVE DESIGN */
+    @media (max-width: 1024px) {
+      .builder-layout {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        padding: 0 20px;
+      }
+      .gallery-container {
+        position: relative;
+        top: 0;
+      }
+    }
+
+    @media (max-width: 768px) {
+      /* Header scrolls away on mobile so 3D viewer & title/price take the sticky top */
+      header {
+        position: static;
+        box-shadow: none;
+      }
+
+      /* Top Promo */
+      .top-promo {
+        justify-content: center;
+        padding: 7px 12px;
+        font-size: 11.5px;
+      }
+      .top-promo .promo-extra {
+        display: none;
+      }
+
+      /* Header */
+      .header-inner {
+        padding: 10px 16px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .header-main-bar {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0;
+      }
+      .logo {
+        font-size: 21px;
+      }
+      .hdr-icon-label {
+        display: none;
+      }
+      .header-icons {
+        gap: 12px;
+      }
+      .main-nav-bar {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        gap: 24px;
+        border-top: 1px solid #f0f2f5;
+        padding: 8px 0 6px;
+      }
+      .nav-btn {
+        font-size: 12.5px;
+        letter-spacing: 0.5px;
+        padding: 4px 6px;
+      }
+
+      /* Step Progress Bar */
+      .steps-container {
+        padding: 0 16px;
+        margin: 10px auto 0;
+      }
+      .steps-bar {
+        border-radius: 20px;
+      }
+      .step-item {
+        padding: 8px 4px;
+        font-size: 12px;
+        gap: 5px;
+      }
+      .step-num {
+        font-size: 13.5px;
+      }
+      .step-label-full {
+        display: none;
+      }
+
+      /* Sub Navigation */
+      .sub-bar {
+        padding: 0 16px;
+        margin: 10px auto 0;
+        font-size: 12px;
+      }
+
+      /* Layout */
+      .builder-layout {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: 100%;
+        padding: 0 16px;
+        margin: 12px auto 96px; /* Space for bottom sticky bar */
+        gap: 20px;
+        box-sizing: border-box;
+      }
+      .gallery-container {
+        display: contents;
+      }
+      .config-sidebar {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        padding-left: 0;
+        box-sizing: border-box;
+      }
+
+      /* STICKY 3D VIEW + PRODUCT TITLE & PRICE ON MOBILE */
+      .mobile-sticky-unit {
+        position: -webkit-sticky;
+        position: sticky;
+        top: 0;
+        z-index: 200;
+        background: #ffffff;
+        margin-left: -16px;
+        margin-right: -16px;
+        width: calc(100% + 32px);
+        box-sizing: border-box;
+        padding: 8px 16px 8px;
+        border-bottom: 1px solid #eef1f5;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+      }
+      .mobile-sticky-header {
+        display: block;
+        margin-bottom: 6px;
+      }
+      .mobile-header-title-box {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .mobile-sticky-title {
+        font-family: Georgia, serif;
+        font-size: 14.5px;
+        font-weight: 700;
+        color: #151542;
+        line-height: 1.25;
+        margin: 0;
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+      }
+      .mobile-sticky-price-box {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        flex-shrink: 0;
+      }
+      .mobile-sticky-price-val {
+        font-size: 16.5px;
+        font-weight: 700;
+        color: #151542;
+        line-height: 1.2;
+      }
+      .mobile-sticky-price-tag {
+        font-size: 9.5px;
+        color: #646a78;
+        font-weight: 500;
+      }
+
+      .view-mode-tabs {
+        width: 100%;
+        max-width: 320px;
+        margin: 0 auto 6px;
+        padding: 3px 4px;
+        border-radius: 20px;
+      }
+      .view-tab-btn {
+        flex: 1;
+        justify-content: center;
+        padding: 5px 10px;
+        font-size: 11.5px;
+      }
+      .hero-3d-box {
+        width: 100%;
+        max-width: 100%;
+        height: 250px;
+        aspect-ratio: auto;
+        margin: 0 auto;
+        border-radius: 10px;
+      }
+      .hero-3d-hud {
+        top: 8px;
+        left: 8px;
+        right: 8px;
+      }
+      .hero-hud-chip {
+        padding: 4px 8px;
+        font-size: 10px;
+        max-width: 55%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .hero-hud-controls {
+        gap: 6px;
+      }
+      .hero-hud-btn {
+        padding: 4px 8px;
+        font-size: 10.5px;
+        border-radius: 14px;
+      }
+      .hero-3d-drag-hint {
+        bottom: 8px;
+        padding: 3px 8px;
+        font-size: 9.5px;
+      }
+
+      /* Hide redundant title and price in sidebar on mobile */
+      .config-sidebar .product-title,
+      .config-sidebar .product-price {
+        display: none;
+      }
+
+      /* Exactly 2 previews on mobile */
+      .preview-cards-container {
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .preview-card-caption {
+        padding: 7px 10px;
+      }
+      .preview-card-title {
+        font-size: 11.5px;
+      }
+      .preview-card-desc {
+        font-size: 10px;
+      }
+
+      .product-title {
+        font-size: 21px;
+        line-height: 1.3;
+        margin-bottom: 6px;
+        word-break: break-word;
+      }
+      .product-price {
+        font-size: 20px;
+      }
+      .price-installment {
+        font-size: 12px;
+        margin-bottom: 18px;
+      }
+      .section-block {
+        padding: 18px 0;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .section-title {
+        font-size: 15px;
+      }
+      .section-subtitle {
+        font-size: 13px;
+        margin-bottom: 12px;
+      }
+
+      /* Shapes: native touch-friendly horizontal swipe strip */
+      .grid-shapes {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        gap: 10px;
+        padding-bottom: 8px;
+        width: 100%;
+      }
+      .grid-shapes .opt-card {
+        flex: 0 0 74px;
+        scroll-snap-align: start;
+        padding: 10px 4px 8px;
+      }
+      .grid-shapes .opt-card img {
+        width: 34px;
+        height: 34px;
+        margin-bottom: 6px;
+      }
+      .grid-shapes .opt-card .opt-name {
+        font-size: 11px;
+      }
+      .grid-shapes::-webkit-scrollbar {
+        height: 3px;
+      }
+      .grid-shapes::-webkit-scrollbar-thumb {
+        background: #d8dde6;
+        border-radius: 3px;
+      }
+
+      /* Heads and Shanks: Clean 2 columns with minmax(0, 1fr) */
+      .grid-heads, .grid-shanks {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        width: 100%;
+      }
+      .grid-heads .opt-card, .grid-shanks .opt-card {
+        padding: 12px 8px 10px;
+        min-width: 0;
+      }
+      .grid-heads .opt-card img, .grid-shanks .opt-card img {
+        width: 52px;
+        height: 52px;
+        margin-bottom: 6px;
+      }
+      .opt-card .opt-name {
+        word-break: break-word;
+      }
+
+      /* Carat Pills */
+      .pills-container {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        width: 100%;
+      }
+      .pill-card {
+        padding: 10px 4px;
+        font-size: 12.5px;
+        min-width: 0;
+      }
+
+      /* Metal Swatches */
+      .metal-circles-container {
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .metal-circle-btn {
+        width: 38px;
+        height: 38px;
+        font-size: 11px;
+      }
+
+      .cta-container {
+        margin-top: 24px;
+      }
+      .btn-choose-diamond {
+        padding: 15px 20px;
+        font-size: 15px;
+      }
+      .btn-save-ring {
+        padding: 13px 20px;
+        font-size: 14px;
+      }
+    }
+
+    /* MOBILE STICKY BOTTOM ACTION BAR */
+    .mobile-sticky-bar {
+      display: none;
+    }
+    @media (max-width: 768px) {
+      .mobile-sticky-bar {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(255, 255, 255, 0.97);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-top: 1px solid #e5e8ec;
+        padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+        z-index: 999;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.08);
+      }
+      .mobile-sticky-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .mobile-sticky-price {
+        font-size: 19px;
+        font-weight: 700;
+        color: #151542;
+      }
+      .mobile-sticky-specs {
+        font-size: 11.5px;
+        color: #5e6573;
+        font-weight: 500;
+      }
+      .mobile-sticky-cta {
+        background: #151542;
+        color: #ffffff;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 26px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 3px 10px rgba(21, 21, 66, 0.22);
+        transition: background 0.15s;
+      }
+      .mobile-sticky-cta:active {
+        background: #28286e;
+        transform: scale(0.98);
+      }
+    }
+  </style>
 </head>
 <body>
 
-<header class="nav">
-  <a class="brand" href="/" aria-label="Aiska, home"><img src="/assets/logo.png" alt="Aishka Signature Jewelry"></a>
-  <nav class="links mono" aria-label="Primary">
-    <a href="/">Store</a>
-    <a href="/diamond-ring.html" style="background:var(--ink);color:var(--paper)">Diamond Ring</a>
-    <a href="/#shop">All Products</a>
-    <a href="/about-us.html">About Aiska</a>
-    <a href="/contact-us.html">Contact Us</a>
-  </nav>
-  <a class="back-btn mono" href="/">← Back to Maison</a>
-</header>
-
-<main class="policy-wrap">
-  <div class="policy-head">
-    <span class="eyebrow mono">Interactive 3D Atelier · Vancouver, Canada</span>
-    <h1>Diamond <em>Ring Studio.</em></h1>
-    <p class="lede">Inspect every facet in real-time 3D. Select your solid gold karat or platinum, diamond cut, carat weight, and setting architecture — crafted to order in our Vancouver atelier.</p>
+  <!-- Top Announcement -->
+  <div class="top-promo">
+    <div class="promo-main"><strong>Spring Ring Event:</strong> Save up to 30% on select handcrafted settings</div>
+    <div class="promo-extra">
+      <span>Free Overnight Shipping & Free Returns</span>
+      <span>1-800-242-2728</span>
+    </div>
   </div>
 
-  <section class="ring-studio" aria-label="3D Diamond Ring Customizer">
-    <div class="stage-wrap">
-      <div id="ringCanvas"></div>
-      <div class="stage-hud mono">
-        <span>Drag to rotate · Scroll to zoom</span>
-        <button type="button" id="spinBtn" class="on">Auto-Rotate</button>
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <div class="header-main-bar">
+        <a href="/" class="logo" aria-label="Aiska, home"><img src="/assets/logo.png" alt="Aishka Signature Jewelry" style="height:36px;width:auto;display:block"></a>
+        <div class="header-icons">
+          <button class="hdr-icon-btn" aria-label="Search">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span class="hdr-icon-label">Search</span>
+          </button>
+          <button class="hdr-icon-btn" aria-label="Wishlist">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <span class="hdr-icon-label">Wishlist</span>
+          </button>
+          <button class="hdr-icon-btn hdr-cart-btn" aria-label="Cart">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            <span class="hdr-icon-label">Cart</span>
+            <span class="cart-pill-count">0</span>
+          </button>
+        </div>
+      </div>
+      <nav class="main-nav-bar">
+        <a href="/" class="nav-btn">Store</a>
+        <a href="/diamond-ring.html" class="nav-btn active">Diamond Ring</a>
+        <a href="/#shop" class="nav-btn">All Products</a>
+        <a href="/about-us.html" class="nav-btn">About Aiska</a>
+        <a href="/contact-us.html" class="nav-btn">Contact Us</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Step Bar -->
+  <div class="steps-container">
+    <div class="steps-bar">
+      <div class="step-item active">
+        <span class="step-num">1</span>
+        <span class="step-text"><span class="step-label-full">Choose </span>Setting</span>
+      </div>
+      <div class="step-item">
+        <span class="step-num">2</span>
+        <span class="step-text"><span class="step-label-full">Choose </span>Diamond</span>
+      </div>
+      <div class="step-item">
+        <span class="step-num">3</span>
+        <span class="step-text"><span class="step-label-full">Complete </span>Ring</span>
       </div>
     </div>
+  </div>
 
-    <div class="cfg">
-      <div class="cfg-group">
-        <div class="cfg-label mono"><span>01 · Precious Metal</span><b id="valMetal">18k Yellow Gold</b></div>
-        <div class="swatches mono" id="metalOpts">
-          <button type="button" class="swatch on" data-metal="18k-yg"><i style="background:#e5c372"></i>18k Yellow</button>
-          <button type="button" class="swatch" data-metal="22k-yg"><i style="background:#eab84b"></i>22k Yellow</button>
-          <button type="button" class="swatch" data-metal="18k-rg"><i style="background:#e3a895"></i>18k Rose</button>
-          <button type="button" class="swatch" data-metal="14k-wg"><i style="background:#eceff4"></i>14k White</button>
-          <button type="button" class="swatch" data-metal="plat"><i style="background:#dde2e8"></i>Platinum</button>
+  <!-- Sub Navigation -->
+  <div class="sub-bar">
+    <a href="#">‹ Back To Gallery</a>
+    <span>Item #291542</span>
+  </div>
+
+  <!-- MAIN BUILDER LAYOUT -->
+  <main class="builder-layout">
+
+    <!-- LEFT COLUMN: PRIMARY 3D HERO VIEWER + 1 STATIC IMAGE PREVIEW -->
+    <div class="gallery-container">
+      
+      <!-- MOBILE STICKY UNIT: 3D VIEW + PRODUCT TITLE & PRICE -->
+      <div class="mobile-sticky-unit">
+        <!-- MOBILE ONLY: Product Title & Price Header -->
+        <div class="mobile-sticky-header">
+          <div class="mobile-header-title-box">
+            <h1 class="mobile-sticky-title" id="lbl-mobile-product-title">Knife Edge Solitaire Engagement Ring Diamond Tulip Head</h1>
+            <div class="mobile-sticky-price-box">
+              <span class="mobile-sticky-price-val" id="lbl-mobile-product-price">₹1,49,600</span>
+              <span class="mobile-sticky-price-tag">(Setting Price)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODE TABS (3D Interactive vs Static Image) -->
+        <div class="view-mode-tabs">
+          <button class="view-tab-btn active" id="tab-btn-3d" onclick="switchViewMode('3d')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+              <line x1="12" y1="22.08" x2="12" y2="12"/>
+            </svg>
+            <span>3D Interactive</span>
+          </button>
+          <button class="view-tab-btn" id="tab-btn-2d" onclick="switchViewMode('2d')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+            <span>Static Image</span>
+          </button>
+        </div>
+
+        <!-- 1. HERO 3D VIEWER (VISIBLE & ACTIVE BY DEFAULT!) -->
+        <div class="hero-3d-box" id="hero-3d-view">
+          <div class="hero-3d-hud">
+            <div class="hero-hud-chip" id="hud-ring-description">1 ct Round • 14K White Gold</div>
+            <div class="hero-hud-controls">
+              <button class="hero-hud-btn" id="btn-autorotate">⟳ Auto-Spin</button>
+              <button class="hero-hud-btn" id="btn-reset-view">↺ Reset</button>
+            </div>
+          </div>
+
+          <!-- Three.js Canvas Container -->
+          <div id="threejs-hero-canvas-host"></div>
+
+          <div class="hero-3d-drag-hint">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 6v12M6 12h12"/>
+            </svg>
+            <span>Drag to rotate</span>
+          </div>
+        </div>
+
+        <!-- 2. STATIC EDITORIAL PHOTO HERO (IN STATIC MODE) -->
+        <div class="hero-3d-box" id="hero-2d-view" style="display: none;">
+          <div class="hero-3d-hud">
+            <div class="hero-hud-chip" id="hud-2d-description">Editorial Photoshoot • Champagne Silk</div>
+            <div class="hero-hud-controls">
+              <span class="hero-hud-chip" style="background:rgba(21,21,66,0.85); color:#fff; border:none; padding:5px 12px; font-size:11px;">High-Res Still</span>
+            </div>
+          </div>
+          <div style="width:100%; height:100%; position:relative; overflow:hidden;">
+            <img id="hero-static-img" src="/assets/backgrounds/silk.jpg" style="width:100%; height:100%; object-fit:cover; display:block;" alt="Static Ring View">
+          </div>
         </div>
       </div>
 
-      <div class="cfg-group">
-        <div class="cfg-label mono"><span>02 · Diamond Cut</span><b id="valShape">Round Brilliant</b></div>
-        <div class="opts mono" id="shapeOpts">
-          <button type="button" class="opt on" data-shape="round">Round</button>
-          <button type="button" class="opt" data-shape="oval">Oval</button>
-          <button type="button" class="opt" data-shape="pear">Pear</button>
-          <button type="button" class="opt" data-shape="emerald">Emerald</button>
-          <button type="button" class="opt" data-shape="cushion">Cushion</button>
+      <!-- 3. EXACTLY TWO PREVIEWS: 1 3D PREVIEW & 1 STATIC IMAGE PREVIEW -->
+      <div class="preview-cards-container">
+        <!-- Card 1: 3D Preview -->
+        <div class="preview-card active" id="card-preview-3d" onclick="switchViewMode('3d')">
+          <div class="preview-card-media" style="background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f6f7f9 70%, #eceef2 100%);">
+            <img id="thumb-img-3d" class="preview-card-img" src="" style="display:none;" alt="3D Ring Preview">
+            <div class="preview-badge-pill">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+              <span>3D</span>
+            </div>
+          </div>
+          <div class="preview-card-caption">
+            <span class="preview-card-title">Interactive 3D</span>
+            <span class="preview-card-desc">360° Orbit & Zoom</span>
+          </div>
+        </div>
+
+        <!-- Card 2: Static Preview (With Beauty Angle on Ring) -->
+        <div class="preview-card" id="card-preview-static" onclick="switchViewMode('2d')">
+          <div class="preview-card-media">
+            <img id="thumb-img-static" class="preview-card-img" src="/assets/backgrounds/silk.jpg" alt="Static Editorial Image">
+            <div class="preview-badge-pill static">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span>STATIC</span>
+            </div>
+          </div>
+          <div class="preview-card-caption">
+            <span class="preview-card-title">Editorial Still</span>
+            <span class="preview-card-desc">Champagne Silk Backdrop</span>
+          </div>
         </div>
       </div>
 
-      <div class="cfg-group">
-        <div class="cfg-label mono"><span>03 · Carat Weight</span><b id="valCarat">1.50 ct · VVS1</b></div>
-        <div class="opts mono" id="caratOpts">
-          <button type="button" class="opt" data-ct="1.0">1.00 ct</button>
-          <button type="button" class="opt on" data-ct="1.5">1.50 ct</button>
-          <button type="button" class="opt" data-ct="2.0">2.00 ct</button>
-          <button type="button" class="opt" data-ct="2.5">2.50 ct</button>
-          <button type="button" class="opt" data-ct="3.0">3.00 ct</button>
-        </div>
+    </div>
+
+    <!-- RIGHT COLUMN: Interactive Configuration Controls -->
+    <div class="config-sidebar">
+      <h1 class="product-title" id="lbl-product-title">Knife Edge Solitaire Engagement Ring Diamond Tulip Head</h1>
+      <div class="product-price" id="lbl-product-price">₹1,49,600 <span class="label">(Setting Price)</span></div>
+      <div class="price-installment">Starting at 6 payments 0% interest of <strong>₹24,933/mo</strong> with EMI</div>
+
+      <!-- SECTION 1: DIAMOND SHAPE -->
+      <div class="section-block">
+        <div class="section-title">Diamond Preview</div>
+        <div class="section-subtitle">Preview Shape: <strong id="lbl-selected-shape">Round</strong></div>
+        <div class="grid-options grid-shapes" id="grid-shapes"></div>
       </div>
 
-      <div class="cfg-group">
-        <div class="cfg-label mono"><span>04 · Setting Architecture</span><b id="valStyle">Pavé Cathedral</b></div>
-        <div class="opts mono" id="styleOpts">
-          <button type="button" class="opt" data-style="solitaire">Classic Solitaire</button>
-          <button type="button" class="opt on" data-style="pave">Pavé Cathedral</button>
-          <button type="button" class="opt" data-style="halo">Diamond Halo</button>
-        </div>
+      <!-- SECTION 2: CARAT SIZE -->
+      <div class="section-block">
+        <div class="section-subtitle">Preview Size: <strong id="lbl-selected-carat">1 ct. tw.</strong></div>
+        <div class="pills-container" id="container-carats"></div>
       </div>
 
-      <div class="cfg-foot">
+      <!-- SECTION 3: HEAD STYLE -->
+      <div class="section-block">
+        <div class="section-title">Head</div>
+        <div class="section-subtitle">Select Style: <strong id="lbl-selected-head">Diamond Tulip</strong></div>
+        <div class="grid-options grid-heads" id="grid-heads"></div>
+      </div>
+
+      <!-- SECTION 4: HEAD METAL COLOR -->
+      <div class="section-block">
+        <div class="section-subtitle">Select Metal: <strong id="lbl-selected-head-metal">14K White Gold</strong></div>
+        <div class="metal-circles-container" id="container-head-metals"></div>
+      </div>
+
+      <!-- SECTION 5: BAND / SHANK STYLE -->
+      <div class="section-block">
+        <div class="section-title">Band</div>
+        <div class="section-subtitle">Select Style: <strong id="lbl-selected-band">Knife Edge Solitaire</strong></div>
+        <div class="grid-options grid-shanks" id="grid-shanks"></div>
+      </div>
+
+      <!-- SECTION 6: BAND METAL COLOR -->
+      <div class="section-block">
+        <div class="section-subtitle">Select Metal: <strong id="lbl-selected-band-metal">14K White Gold</strong></div>
+        <div class="metal-circles-container" id="container-band-metals"></div>
+      </div>
+
+      <!-- CTAS -->
+      <div class="cta-container">
+        <button class="btn-choose-diamond">Choose A Diamond</button>
+        <button class="btn-save-ring">♡ Save To Wishlist</button>
+      </div>
+
+      <!-- Delivery info -->
+      <div class="delivery-badge">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <rect x="1" y="3" width="15" height="13"/>
+          <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+          <circle cx="5.5" cy="18.5" r="2.5"/>
+          <circle cx="18.5" cy="18.5" r="2.5"/>
+        </svg>
         <div>
-          <span class="mono" style="color:var(--ink-40);display:block;margin-bottom:.25rem">Estimated Bespoke</span>
-          <div class="cfg-price" id="cfgPrice">$7,450</div>
+          <strong>Free Overnight Shipping</strong><br>
+          Order today, ships securely in unmarked packaging by Friday, Oct 24.
         </div>
-        <a class="cfg-cta mono" href="/contact-us.html">Book Viewing →</a>
       </div>
+
+      <!-- Details accordion -->
+      <div class="details-accordion">
+        <div class="accordion-item">
+          <div class="accordion-header">
+            <span>Ring Setting Details</span>
+            <span>+</span>
+          </div>
+          <div class="accordion-content">
+            Handcrafted with precision to showcase your center diamond. Designed for lifetime durability, comfortable everyday wear, and brilliant light performance.
+          </div>
+        </div>
+        <div class="accordion-item">
+          <div class="accordion-header">
+            <span>Free Lifetime Warranty & Cleaning</span>
+            <span>+</span>
+          </div>
+          <div class="accordion-content">
+            Every Aiska engagement ring includes free prong tightening, re-polishing, inspection, and cleaning service for life.
+          </div>
+        </div>
+      </div>
+
     </div>
-  </section>
-</main>
+  </main>
 
-<footer class="foot">
-  <div class="foot-cols">
-    <div><p class="lede">Crafted in Vancouver, <em>worn for life.</em></p></div>
-    <div><h4 class="mono">Maison</h4><a href="/about-us.html">About Aiska</a><a href="/#atelier">Atelier</a><a href="/contact-us.html">Contact Us</a></div>
-    <div><h4 class="mono">Collections</h4><a href="/diamond-ring.html">Diamond Ring</a><a href="/#shop">All Products</a><a href="/jewelry-care.html">Jewelry Care</a></div>
-    <div><h4 class="mono">Policies</h4><a href="/privacy-policy.html">Privacy Policy</a><a href="/return-refund-policy.html">Return &amp; Refund</a><a href="/shipping-policy.html">Shipping Policy</a><a href="/terms-and-conditions.html">Terms &amp; Conditions</a></div>
+  <!-- CLIENT INTERACTIVE ENGINE -->
+  <script>
+    window.onerror = function(msg, url, line, col, err) {
+      console.error("PAGE_ERROR:", msg, "at line", line, col, err ? err.stack : "");
+    };
+    // ── DATA CATALOGS ────────────────────────────────────────────────────────
+    const SHAPES = [
+      { key: 'round',    title: 'Round',    stone: 'RND',  head: 'RND',  code: 'RND', img: '/cdn/ion.bluenile.com/Images/BAB/assets/diamond/round.png' },
+      { key: 'princess', title: 'Princess', stone: 'PRNC', head: 'PRNC', code: 'PRN', img: '/cdn/ion.bluenile.com/Images/BAB/assets/diamond/princess.png' },
+      { key: 'cushion',  title: 'Cushion',  stone: 'CSH',  head: 'CSH',  code: 'CSH', img: '/cdn/ion.bluenile.com/Images/BAB/assets/diamond/cushion.png' },
+      { key: 'emerald',  title: 'Emerald',  stone: 'EMR',  head: 'EMR',  code: 'EMR', img: '/cdn/ion.bluenile.com/Images/BAB/assets/diamond/emerald.png' },
+      { key: 'pear',     title: 'Pear',     stone: 'PER',  head: 'PER',  code: 'PER', img: '/cdn/ion.bluenile.com/Images/BAB/assets/diamond/pear.png' },
+      { key: 'oval',     title: 'Oval',     stone: 'OVL',  head: 'OVL',  code: 'OVL', img: '/cdn/ion.bluenile.com/Images/BAB/assets/diamond/oval.png' },
+      { key: 'radiant',  title: 'Radiant',  stone: 'RADR', head: 'RADR', code: 'RAD', img: '/cdn/ion.bluenile.com/Images/BAB/assets/diamond/radiant.png' },
+      { key: 'asscher',  title: 'Asscher',  stone: 'ASH',  head: 'ASH',  code: 'ASH', img: '/cdn/ion.bluenile.com/Images/BAB/assets/diamond/asscher.png' },
+      { key: 'marquise', title: 'Marquise', stone: 'MRQ',  head: 'MRQ',  code: 'MRQ', img: '/cdn/ion.bluenile.com/Images/BAB/assets/diamond/marquise.png' },
+      { key: 'heart',    title: 'Heart',    stone: 'HRT',  head: 'HRT',  code: 'HRT', img: '/cdn/ion.bluenile.com/Images/BAB/assets/diamond/heart.png' }
+    ];
+
+    const CARATS = ['1', '1.5', '2', '2.5'];
+    const CARAT_SCALES = { '1': 1.0, '1.5': 1.14, '2': 1.26, '2.5': 1.36 };
+
+    const HEADS = [
+      { num: '001', title: '4-Prong Nouveau',   img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/head/BNH01.png' },
+      { num: '002', title: '6-Prong Nouveau',   img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/head/BNH02.png' },
+      { num: '003', title: 'Classic Basket',    img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/head/BNH03.png' },
+      { num: '004', title: 'Diamond Basket',    img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/head/BNH04.png' },
+      { num: '005', title: 'Surprise Diamond',  img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/head/BNH05.png' },
+      { num: '006', title: '6-Prong Diamond',   img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/head/BNH06.png' },
+      { num: '007', title: 'Diamond Tulip',     img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/head/BNH07.png' },
+      { num: '008', title: 'Classic Halo',      img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/head/BNH08.png' },
+      { num: '009', title: 'Floral Halo',       img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/head/BNH09.png' },
+      { num: '010', title: 'Hidden Halo',       img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/head/BNH10.png' },
+      { num: '011', title: 'Dual Halo',         img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/head/BNH11.png' },
+      { num: '012', title: 'Fancy Halo',        img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/head/BNH12.png' },
+      { num: '013', title: 'Clustered Diamond', img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/head/BNH13.png' },
+      { num: '014', title: 'Vintage Trefoil',   img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/head/BNH14.png' },
+      { num: '015', title: 'Classic Bezel',     img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/head/BNH15.png' }
+    ];
+
+    const BANDS = [
+      { key: 'knife edge solitaire', num: '002', bns: 'BNS02', title: 'Knife Edge Solitaire', img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/shank/BNS02.png', price: '₹1,49,600' },
+      { key: 'solitaire',            num: '001', bns: 'BNS01', title: 'Solitaire',            img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/shank/BNS01.png', price: '₹1,35,150' },
+      { key: 'split ring solitaire', num: '003', bns: 'BNS03', title: 'Split Ring Solitaire', img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/shank/BNS03.png', price: '₹1,42,800' },
+      { key: 'french pave',          num: '004', bns: 'BNS04', title: 'French Pavé',          img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/shank/BNS04.png', price: '₹1,68,300' },
+      { key: 'cathedral pave',       num: '005', bns: 'BNS05', title: 'Cathedral Pavé',       img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/shank/BNS05.png', price: '₹1,82,750' },
+      { key: 'triple row pave',      num: '006', bns: 'BNS06', title: 'Triple Row Pavé',      img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/shank/BNS06.png', price: '₹2,08,250' },
+      { key: 'round channel',        num: '007', bns: 'BNS07', title: 'Round Channel',        img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/shank/BNS07.png', price: '₹1,60,650' },
+      { key: 'baguette channel',     num: '010', bns: 'BNS10', title: 'Baguette Channel',     img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/shank/BNS10.png', price: '₹1,93,800' },
+      { key: 'floating station',     num: '009', bns: 'BNS09', title: 'Floating Station',     img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/shank/BNS09.png', price: '₹1,86,150' },
+      { key: 'alternating marquise', num: '010', bns: 'BNS10', title: 'Alternating Marquise', img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/shank/BNS10.png', price: '₹1,99,750' },
+      { key: 'three stone',          num: '011', bns: 'BNS11', title: 'Three Stone',          img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/shank/BNS11.png', price: '₹2,11,650' },
+      { key: 'knife edge pave',      num: '004', bns: 'BNS04', title: 'Knife Edge Pavé',      img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/shank/BNS12.png', price: '₹1,80,200' },
+      { key: 'floral bypass',        num: '013', bns: 'BNS13', title: 'Floral Bypass',        img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/shank/BNS13.png', price: '₹1,87,000' },
+      { key: 'twist pave',           num: '004', bns: 'BNS04', title: 'Twist Pavé',           img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/shank/BNS14.png', price: '₹1,85,300' },
+      { key: 'alternating baguette', num: '015', bns: 'BNS15', title: 'Alternating Baguette', img: '/cdn/ion.bluenile.com/Images/BAB%20BN/assets/shank/BNS15.png', price: '₹2,03,150' }
+    ];
+
+    const METALS = [
+      { key: '14k white gold',  short: '14k', label: '14K White Gold',  cls: 'metal-white',  suffix: 'W', hex: 0xd8dde6, metalness: 0.98, roughness: 0.08 },
+      { key: '14k yellow gold', short: '14k', label: '14K Yellow Gold', cls: 'metal-yellow', suffix: 'Y', hex: 0xdfb15b, metalness: 0.96, roughness: 0.10 },
+      { key: '14k rose gold',   short: '14k', label: '14K Rose Gold',   cls: 'metal-rose',   suffix: 'R', hex: 0xe59b88, metalness: 0.96, roughness: 0.10 },
+      { key: '18k white gold',  short: '18k', label: '18K White Gold',  cls: 'metal-white',  suffix: 'W', hex: 0xdfe4ec, metalness: 0.98, roughness: 0.06 },
+      { key: '18k yellow gold', short: '18k', label: '18K Yellow Gold', cls: 'metal-yellow', suffix: 'Y', hex: 0xefc464, metalness: 0.96, roughness: 0.08 },
+      { key: 'platinum',        short: 'Pt',  label: 'Platinum',        cls: 'metal-plat',   suffix: 'W', hex: 0xd0d5de, metalness: 0.99, roughness: 0.06 }
+    ];
+
+    // ── APPLICATION STATE ────────────────────────────────────────────────────
+    const urlParams = new URLSearchParams(window.location.search);
+    const shapeParam = urlParams.get('shape');
+    const bandMetalParam = urlParams.get('bandMetal') || urlParams.get('metal');
+    const headMetalParam = urlParams.get('headMetal');
+
+    let selectedShape = (shapeParam && SHAPES.find(s => s.code === shapeParam || s.stone === shapeParam || s.key === shapeParam)) || SHAPES[0];
+    let selectedCarat = urlParams.get('carat') || '1';
+    let selectedHead  = HEADS[6];              // Diamond Tulip (007)
+    let selectedBand  = BANDS[0];              // Knife Edge Solitaire (002)
+    let selectedHeadMetal = (headMetalParam && METALS.find(m => m.suffix === headMetalParam || m.key.includes(headMetalParam))) || METALS[0]; // 14K White Gold default matching Shank
+    let selectedBandMetal = (bandMetalParam && METALS.find(m => m.suffix === bandMetalParam || m.key.includes(bandMetalParam))) || METALS[0]; // 14K White Gold
+    let currentViewMode = '3d';                // '3d' or '2d'
+    let isAutoRotate  = false;
+
+    // Three.js instances
+    let scene, camera, renderer, controls, ringGroup;
+    let shankMesh, headMesh, stoneMesh, decorStoneTemplate;
+    let shankMaterial, headMaterial, diamondMaterial, meleeDiamondMaterial, gltfLoader;
+    let headLoadCounter = 0, stoneLoadCounter = 0, shankLoadCounter = 0;
+
+    // Official Blue Nile Studio Metal Matcaps (Preloaded for instant photo-realism)
+    const textureLoader = new THREE.TextureLoader();
+    const loadMatcap = (filename) => {
+      const tex = textureLoader.load(`/cdn/ion.bluenile.com/sets/Jewelry/JewelryViewer/matcap_09/${filename}`, (t) => {
+        t.encoding = THREE.sRGBEncoding;
+        t.needsUpdate = true;
+        refreshMaterials();
+      });
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    };
+
+    const MATCAP_TEXTURES = {
+      W: loadMatcap('white.jpg'),
+      Y: loadMatcap('yellow.jpg'),
+      R: loadMatcap('rose.jpg'),
+      P: loadMatcap('white.jpg')
+    };
+
+    const MATCAP_MATERIALS = {
+      W: new THREE.MeshMatcapMaterial({ matcap: MATCAP_TEXTURES.W, toneMapped: false }),
+      Y: new THREE.MeshMatcapMaterial({ matcap: MATCAP_TEXTURES.Y, toneMapped: false }),
+      R: new THREE.MeshMatcapMaterial({ matcap: MATCAP_TEXTURES.R, toneMapped: false }),
+      P: new THREE.MeshMatcapMaterial({ matcap: MATCAP_TEXTURES.P, toneMapped: false })
+    };
+
+    function getMetalMat(suffix) {
+      return MATCAP_MATERIALS[suffix] || MATCAP_MATERIALS.W;
+    }
+
+    function refreshMaterials() {
+      if (shankMesh) {
+        const sMat = getMetalMat(selectedBandMetal.suffix);
+        shankMesh.traverse(c => { if (c.isMesh) c.material = sMat; });
+      }
+      if (headMesh) {
+        const hMat = getMetalMat(selectedHeadMetal.suffix);
+        headMesh.traverse(c => { if (c.isMesh && !c.userData.isMainStone && !c.userData.isDecorStone && !c.name.startsWith('Stone_')) c.material = hMat; });
+      }
+    }
+
+    // ── RENDER DOM CONTROLS ──────────────────────────────────────────────────
+    function renderControls() {
+      // 1. Shapes
+      const shapesHost = document.getElementById('grid-shapes');
+      shapesHost.innerHTML = SHAPES.map(s => `
+        <div class="opt-card ${s.key === selectedShape.key ? 'selected' : ''}" onclick="selectShape('${s.key}')">
+          <img src="${s.img}" alt="${s.title}">
+          <div class="opt-name">${s.title}</div>
+        </div>
+      `).join('');
+
+      // 2. Carats
+      const caratsHost = document.getElementById('container-carats');
+      caratsHost.innerHTML = CARATS.map(c => `
+        <div class="pill-card ${c === selectedCarat ? 'selected' : ''}" onclick="selectCarat('${c}')">
+          ${c}
+        </div>
+      `).join('');
+
+      // 3. Heads
+      const headsHost = document.getElementById('grid-heads');
+      headsHost.innerHTML = HEADS.map(h => `
+        <div class="opt-card ${h.num === selectedHead.num ? 'selected' : ''}" onclick="selectHead('${h.num}')">
+          <img src="${h.img}" alt="${h.title}">
+          <div class="opt-name">${h.title}</div>
+        </div>
+      `).join('');
+
+      // 4. Head Metal Swatches
+      const headMetalsHost = document.getElementById('container-head-metals');
+      headMetalsHost.innerHTML = METALS.map(m => `
+        <div class="metal-circle-btn ${m.cls} ${m.key === selectedHeadMetal.key ? 'selected' : ''}" 
+             title="${m.label}" onclick="selectHeadMetal('${m.key}')">
+          ${m.short}
+        </div>
+      `).join('');
+
+      // 5. Shanks / Bands
+      const shanksHost = document.getElementById('grid-shanks');
+      shanksHost.innerHTML = BANDS.map(b => `
+        <div class="opt-card ${b.key === selectedBand.key ? 'selected' : ''}" onclick="selectBand('${b.key}')">
+          <img src="${b.img}" alt="${b.title}">
+          <div class="opt-name">${b.title}</div>
+        </div>
+      `).join('');
+
+      // 6. Band Metal Swatches
+      const bandMetalsHost = document.getElementById('container-band-metals');
+      bandMetalsHost.innerHTML = METALS.map(m => `
+        <div class="metal-circle-btn ${m.cls} ${m.key === selectedBandMetal.key ? 'selected' : ''}" 
+             title="${m.label}" onclick="selectBandMetal('${m.key}')">
+          ${m.short}
+        </div>
+      `).join('');
+
+      // Update labels & prices
+      document.getElementById('lbl-selected-shape').textContent = selectedShape.title;
+      document.getElementById('lbl-selected-carat').textContent = `${selectedCarat} ct. tw.`;
+      document.getElementById('lbl-selected-head').textContent = selectedHead.title;
+      document.getElementById('lbl-selected-head-metal').textContent = selectedHeadMetal.label;
+      document.getElementById('lbl-selected-band').textContent = selectedBand.title;
+      document.getElementById('lbl-selected-band-metal').textContent = selectedBandMetal.label;
+      document.getElementById('lbl-product-title').textContent = `${selectedBand.title} Engagement Ring ${selectedHead.title} Head`;
+      const mobTitle = document.getElementById('lbl-mobile-product-title');
+      if (mobTitle) mobTitle.textContent = `${selectedBand.title} Engagement Ring ${selectedHead.title} Head`;
+      const mobPrice = document.getElementById('lbl-mobile-product-price');
+      if (mobPrice) mobPrice.textContent = selectedBand.price;
+      document.getElementById('lbl-product-price').innerHTML = `${selectedBand.price} <span class="label">(Setting Price)</span>`;
+      const numOnly = parseInt(selectedBand.price.replace(/[^0-9]/g, ''), 10) || 149600;
+      const emiVal = Math.round(numOnly / 6).toLocaleString('en-IN');
+      const emiEl = document.querySelector('.price-installment');
+      if (emiEl) {
+        emiEl.innerHTML = `Starting at 6 payments 0% interest of <strong>₹${emiVal}/mo</strong> with EMI`;
+      }
+      const stickyPrice = document.getElementById('mobile-sticky-price');
+      if (stickyPrice) stickyPrice.textContent = selectedBand.price;
+      update3DHud();
+
+      updateStaticImagePreview();
+    }
+
+    // ── LIFESTYLE PHOTOSHOOT SCENE SYSTEM ───────────────────────────────────
+    const LIFESTYLE_BACKDROPS = [
+      { key: 'silk',         name: 'Champagne Silk',   icon: '🕊️', path: '/assets/backgrounds/silk.jpg',         sub: 'Draped Satin Fabric' },
+      { key: 'travertine',   name: 'Warm Travertine',  icon: '✨', path: '/assets/backgrounds/travertine.jpg',   sub: "Stone & Baby's Breath" },
+      { key: 'white_marble', name: 'Carrara Marble',   icon: '🌸', path: '/assets/backgrounds/white_marble.jpg', sub: 'Marble & Jasmine Bloom' },
+      { key: 'black_marble', name: 'Midnight Marble',  icon: '🌙', path: '/assets/backgrounds/black_marble.jpg', sub: 'Gold Veins & Candlelight' },
+      { key: 'rose_petals',  name: 'Rose Quartz',      icon: '🌹', path: '/assets/backgrounds/rose_petals.jpg',  sub: 'Blush Stone & Petals' },
+      { key: 'sandstone',    name: 'Sunlit Sandstone', icon: '☀️', path: '/assets/backgrounds/sandstone.jpg',    sub: 'Organic Sun-Warmed Rock' },
+      { key: 'studio',       name: 'Pure Studio',      icon: '⚪', path: null,                             sub: 'Clean Minimalist Gradient' }
+    ];
+    let currentBackdropKey = 'silk';
+    const backdropTextureCache = {};
+
+    function getBackdropTexture(key, callback) {
+      if (key === 'studio' || !key) {
+        callback(null);
+        return;
+      }
+      if (backdropTextureCache[key]) {
+        callback(backdropTextureCache[key]);
+        return;
+      }
+      const sceneItem = LIFESTYLE_BACKDROPS.find(b => b.key === key);
+      if (!sceneItem || !sceneItem.path) {
+        callback(null);
+        return;
+      }
+      textureLoader.load(sceneItem.path, (tex) => {
+        tex.encoding = THREE.sRGBEncoding;
+        backdropTextureCache[key] = tex;
+        callback(tex);
+      });
+    }
+
+    function selectBackdrop(key) {
+      currentBackdropKey = key;
+      getBackdropTexture(key, (tex) => {
+        if (scene && tex) {
+          scene.background = tex;
+        }
+      });
+    }
+
+    const BEAUTY_ANGLE = {
+      rot: { x: 0.48, y: -0.48, z: -0.28 },
+      cam: { x: 0.0, y: 0.025, z: 0.054 },
+      target: { x: 0.002, y: 0.004, z: 0.0 }
+    };
+
+    function updateDiamondUniformsForCurrentView() {
+      if (diamondMaterial && diamondMaterial.uniforms && diamondMaterial.uniforms.uEyePosition) {
+        let mainMesh = null;
+        if (stoneMesh) stoneMesh.traverse(child => { if (child.isMesh && !mainMesh) mainMesh = child; });
+        if (mainMesh) {
+          mainMesh.updateMatrixWorld(true);
+          const invMat = new THREE.Matrix4();
+          invMat.getInverse(mainMesh.matrixWorld);
+          const eyeVec4 = new THREE.Vector4(camera.position.x, camera.position.y, camera.position.z, 1);
+          eyeVec4.applyMatrix4(invMat);
+          diamondMaterial.uniforms.uEyePosition.value.set(eyeVec4.x, eyeVec4.y, eyeVec4.z);
+        } else {
+          diamondMaterial.uniforms.uEyePosition.value.copy(camera.position);
+        }
+      }
+
+      if (headMesh) {
+        const invM = new THREE.Matrix4();
+        const eyeV = new THREE.Vector4();
+        headMesh.traverse(child => {
+          if (child.userData && child.userData.isDecorStone) {
+            child.traverse(c => {
+              if (c.isMesh && c.material && c.material.uniforms && c.material.uniforms.uEyePosition) {
+                c.updateMatrixWorld(true);
+                invM.getInverse(c.matrixWorld);
+                eyeV.set(camera.position.x, camera.position.y, camera.position.z, 1.0);
+                eyeV.applyMatrix4(invM);
+                c.material.uniforms.uEyePosition.value.set(eyeV.x, eyeV.y, eyeV.z);
+              }
+            });
+          }
+        });
+      }
+    }
+
+    let staticUpdateTimer = null;
+    function updateStaticImagePreview() {
+      if (!renderer || !scene || !camera || !ringGroup) return;
+      clearTimeout(staticUpdateTimer);
+      staticUpdateTimer = setTimeout(() => {
+        // Capture 3D card preview thumbnail of current interactive state
+        const thumb3d = document.getElementById("thumb-img-3d");
+        if (thumb3d && currentViewMode === "3d") {
+          thumb3d.src = renderer.domElement.toDataURL("image/jpeg", 0.9);
+        }
+
+        // Save current 3D user view state
+        const savedRot = { x: ringGroup.rotation.x, y: ringGroup.rotation.y, z: ringGroup.rotation.z };
+        const savedCamPos = camera.position.clone();
+        const savedTarget = controls ? controls.target.clone() : new THREE.Vector3();
+
+        // Get silk backdrop texture
+        getBackdropTexture("silk", (silkTex) => {
+          if (silkTex) scene.background = silkTex;
+
+          // Set ring & camera to exact beauty angle
+          ringGroup.rotation.set(BEAUTY_ANGLE.rot.x, BEAUTY_ANGLE.rot.y, BEAUTY_ANGLE.rot.z);
+          camera.position.set(BEAUTY_ANGLE.cam.x, BEAUTY_ANGLE.cam.y, BEAUTY_ANGLE.cam.z);
+          if (controls) {
+            controls.target.set(BEAUTY_ANGLE.target.x, BEAUTY_ANGLE.target.y, BEAUTY_ANGLE.target.z);
+            controls.update();
+          }
+
+          updateDiamondUniformsForCurrentView();
+          renderer.render(scene, camera);
+
+          const staticUrl = renderer.domElement.toDataURL("image/jpeg", 0.95);
+
+          // Update static hero image and static thumbnail card
+          const heroStaticImg = document.getElementById("hero-static-img");
+          if (heroStaticImg) heroStaticImg.src = staticUrl;
+
+          const thumbStaticImg = document.getElementById("thumb-img-static");
+          if (thumbStaticImg) thumbStaticImg.src = staticUrl;
+
+          // Restore user's 3D viewpoint and ensure NO background on 3D view
+          scene.background = null;
+          ringGroup.rotation.set(savedRot.x, savedRot.y, savedRot.z);
+          camera.position.copy(savedCamPos);
+          if (controls) {
+            controls.target.copy(savedTarget);
+            controls.update();
+          }
+          updateDiamondUniformsForCurrentView();
+          renderer.render(scene, camera);
+
+          // Capture 3D card preview thumbnail (clean studio, no background)
+          if (thumb3d) {
+            thumb3d.src = renderer.domElement.toDataURL("image/png");
+            thumb3d.style.display = "block";
+          }
+        });
+      }, 120);
+    }
+
+    // ── INTERACTION HANDLERS ─────────────────────────────────────────────────
+    function selectShape(key) {
+      selectedShape = SHAPES.find(s => s.key === key) || SHAPES[0];
+      renderControls();
+      updateDiamondMaterialForShape(selectedShape.stone, () => {
+        load3DHeadAndStone();
+        setTimeout(updateStaticImagePreview, 300);
+      });
+    }
+
+    function selectCarat(c) {
+      selectedCarat = c;
+      renderControls();
+      update3DCaratScale();
+      setTimeout(updateStaticImagePreview, 100);
+    }
+
+    function selectHead(num) {
+      selectedHead = HEADS.find(h => h.num === num) || HEADS[6];
+      renderControls();
+      load3DHeadAndStone();
+      setTimeout(updateStaticImagePreview, 300);
+    }
+
+    function selectBand(key) {
+      selectedBand = BANDS.find(b => b.key === key) || BANDS[0];
+      renderControls();
+      load3DShank();
+      setTimeout(updateStaticImagePreview, 300);
+    }
+
+    function selectHeadMetal(key) {
+      selectedHeadMetal = METALS.find(m => m.key === key || m.suffix === key || m.key.includes((key||'').toLowerCase())) || METALS[0];
+      renderControls();
+      update3DHeadMetalMaterial();
+      setTimeout(updateStaticImagePreview, 100);
+    }
+
+    function selectBandMetal(key) {
+      selectedBandMetal = METALS.find(m => m.key === key || m.suffix === key || m.key.includes((key||'').toLowerCase())) || METALS[0];
+      renderControls();
+      update3DBandMetalMaterial();
+      setTimeout(updateStaticImagePreview, 100);
+    }
+
+    // ── VIEW MODE SWITCHER (3D vs 2D) ────────────────────────────────────────
+    function switchViewMode(mode) {
+      currentViewMode = mode;
+      const hero3D = document.getElementById("hero-3d-view");
+      const hero2D = document.getElementById("hero-2d-view");
+      const tab3D = document.getElementById("tab-btn-3d");
+      const tab2D = document.getElementById("tab-btn-2d");
+      const card3D = document.getElementById("card-preview-3d");
+      const cardStatic = document.getElementById("card-preview-static");
+
+      if (mode === "3d") {
+        if (tab3D) tab3D.classList.add("active");
+        if (tab2D) tab2D.classList.remove("active");
+        if (card3D) card3D.classList.add("active");
+        if (cardStatic) cardStatic.classList.remove("active");
+        if (hero3D) hero3D.style.display = "flex";
+        if (hero2D) hero2D.style.display = "none";
+        if (scene) scene.background = null;
+
+        setTimeout(() => {
+          if (!renderer) {
+            init3DViewer();
+          } else {
+            const container = document.getElementById("threejs-hero-canvas-host");
+            const w = container.clientWidth || 600;
+            const h = container.clientHeight || 600;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+            updateDiamondUniformsForCurrentView();
+            renderer.render(scene, camera);
+          }
+        }, 50);
+      } else {
+        if (tab2D) tab2D.classList.add("active");
+        if (tab3D) tab3D.classList.remove("active");
+        if (cardStatic) cardStatic.classList.add("active");
+        if (card3D) card3D.classList.remove("active");
+        if (hero3D) hero3D.style.display = "none";
+        if (hero2D) hero2D.style.display = "flex";
+
+        updateStaticImagePreview();
+      }
+    }
+
+    // ── 3D THREE.JS WEBGL VIEWER ENGINE ──────────────────────────────────────
+    function createStudioEnvironment(targetRenderer) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 2048;
+      canvas.height = 1024;
+      const ctx = canvas.getContext('2d');
+
+      // Continuous soft luxury jewelry studio cyclorama tent
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, 1024);
+      bgGrad.addColorStop(0.0, '#fafbfc');
+      bgGrad.addColorStop(0.25, '#eaecef');
+      bgGrad.addColorStop(0.5, '#cbd0d8');
+      bgGrad.addColorStop(0.75, '#a4abb8');
+      bgGrad.addColorStop(1.0, '#d8dbe2');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, 2048, 1024);
+
+      // Twin Top Key Softboxes (creates brilliant facet contrast across diamond table)
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(450, 40, 480, 200);
+      ctx.fillRect(1118, 40, 480, 200);
+
+      // Center narrow accent strip
+      ctx.fillStyle = '#edf2fa';
+      ctx.fillRect(990, 70, 68, 140);
+
+      // Left Crisp Rim Softbox (creates long highlight contour on metal shank)
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(80, 200, 220, 540);
+
+      // Right Crisp Rim Softbox
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(1748, 200, 220, 540);
+
+      // Front Bevel Fill Light
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(750, 440, 548, 120);
+
+      // Dense Pinpoint Diamond Sparkle Lights (scintillation glints across facets)
+      const sparkleCoordinates = [
+        [600, 150, 50], [800, 120, 60], [1024, 100, 75], [1248, 120, 60], [1448, 150, 50],
+        [700, 280, 40], [920, 260, 55], [1024, 250, 65], [1128, 260, 55], [1348, 280, 40],
+        [400, 350, 35], [550, 380, 40], [1500, 380, 40], [1650, 350, 35],
+        [850, 480, 45], [1024, 460, 55], [1200, 480, 45],
+        [300, 180, 30], [500, 220, 35], [1550, 220, 35], [1750, 180, 30]
+      ];
+      sparkleCoordinates.forEach(([x, y, r]) => {
+        const rad = ctx.createRadialGradient(x, y, 0, x, y, r);
+        rad.addColorStop(0, '#ffffff');
+        rad.addColorStop(0.35, 'rgba(255, 255, 255, 0.95)');
+        rad.addColorStop(0.7, 'rgba(255, 255, 255, 0.4)');
+        rad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = rad;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.mapping = THREE.EquirectangularReflectionMapping;
+
+      const pmrem = new THREE.PMREMGenerator(targetRenderer);
+      const envMap = pmrem.fromEquirectangular(texture).texture;
+      pmrem.dispose();
+      return envMap;
+    }
+
+    function init3DViewer() {
+      const container = document.getElementById('threejs-hero-canvas-host');
+      if (!container) return;
+      if (renderer) return;
+
+      const width = container.clientWidth || 600;
+      const height = container.clientHeight || 600;
+
+      scene = new THREE.Scene();
+      scene.background = null;
+
+      camera = new THREE.PerspectiveCamera(35, width / height, 0.001, 100);
+      const isMobile = window.innerWidth <= 768;
+      camera.position.set(0.0, 0.025, 0.054);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(window.devicePixelRatio || 1);
+      renderer.setSize(width, height);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.0;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      container.appendChild(renderer.domElement);
+
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.target.set(0.002, 0.004, 0);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.05;
+      controls.minDistance = 0.012;
+      controls.maxDistance = 0.08;
+
+      // Studio Environment Map for realistic reflection & diamond refraction
+      const studioEnv = createStudioEnvironment(renderer);
+      scene.environment = studioEnv;
+
+      // Studio Directional Lights for realistic specular rim highlights on metal edges
+      const keyLight = new THREE.DirectionalLight(0xfff8ee, 0.95);
+      keyLight.position.set(0.05, 0.08, 0.07);
+      scene.add(keyLight);
+
+      const frontFillLight = new THREE.DirectionalLight(0xfff6f0, 0.65);
+      frontFillLight.position.set(-0.02, 0.03, 0.08);
+      scene.add(frontFillLight);
+
+      const rimLight = new THREE.DirectionalLight(0xffffff, 0.55);
+      rimLight.position.set(-0.06, 0.06, -0.05);
+      scene.add(rimLight);
+
+      const fillLight = new THREE.AmbientLight(0xffffff, 0.45);
+      scene.add(fillLight);
+
+      shankMaterial = getMetalMat(selectedBandMetal.suffix);
+      headMaterial = getMetalMat(selectedHeadMetal.suffix);
+
+      // Soft Studio Contact Shadow directly beneath base of ring
+      const shadowCanvas = document.createElement('canvas');
+      shadowCanvas.width = 512;
+      shadowCanvas.height = 512;
+      const shadowCtx = shadowCanvas.getContext('2d');
+      const shadowGrad = shadowCtx.createRadialGradient(256, 256, 15, 256, 256, 240);
+      shadowGrad.addColorStop(0, 'rgba(45, 48, 60, 0.45)');
+      shadowGrad.addColorStop(0.35, 'rgba(70, 72, 85, 0.22)');
+      shadowGrad.addColorStop(0.7, 'rgba(120, 122, 135, 0.07)');
+      shadowGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      shadowCtx.fillStyle = shadowGrad;
+      shadowCtx.fillRect(0, 0, 512, 512);
+      const shadowTexture = new THREE.CanvasTexture(shadowCanvas);
+
+      const shadowPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.045, 0.045),
+        new THREE.MeshBasicMaterial({
+          map: shadowTexture,
+          transparent: true,
+          opacity: 0.9,
+          depthWrite: false
+        })
+      );
+      shadowPlane.rotation.x = -Math.PI / 2;
+      shadowPlane.position.set(0, -0.0102, 0);
+      scene.add(shadowPlane);
+
+      // Default Physical Diamond Material before ray-tracer compiles
+      diamondMaterial = new THREE.MeshPhysicalMaterial({
+        color: 0xffffff,
+        metalness: 0.0,
+        roughness: 0.0,
+        transmission: 0.85,
+        thickness: 0.016,
+        ior: 2.417,
+        reflectivity: 1.0,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.0,
+        flatShading: true,
+        envMap: studioEnv,
+        envMapIntensity: 3.8,
+        transparent: false,
+        opacity: 1.0
+      });
+
+      ringGroup = new THREE.Group();
+      ringGroup.rotation.set(0.48, -0.48, -0.28);
+      scene.add(ringGroup);
+
+      // Loaders
+      const dracoLoader = new THREE.DRACOLoader();
+      dracoLoader.setDecoderPath('/three/draco/');
+      gltfLoader = new THREE.GLTFLoader();
+      gltfLoader.setDRACOLoader(dracoLoader);
+
+      // Preload Decoration Melee Diamond for Head Accent Prongs
+      gltfLoader.load('/cdn/ion.bluenile.com/sets/Jewelry/JewelryViewer/3D_models/Stones/Decoration/RND/RND.gltf', (decorGltf) => {
+        decorStoneTemplate = decorGltf.scene;
+        if (headMesh) populateHeadDecorations();
+      });
+
+      // Initialize Blue Nile Ray-Traced Diamond Shader for RND (melee) and center stone
+      updateDiamondMaterialForShape('RND', () => {
+        if (headMesh) populateHeadDecorations();
+      });
+      if (selectedShape.stone !== 'RND') {
+        updateDiamondMaterialForShape(selectedShape.stone);
+      }
+
+      // Load models
+      load3DShank();
+      load3DHeadAndStone();
+
+      // Render loop
+      function animate() {
+        requestAnimationFrame(animate);
+        if (isAutoRotate && ringGroup) ringGroup.rotation.y += 0.01;
+        controls.update();
+
+        // Authentic Blue Nile: Update uEyePosition in diamond local object-space
+        if (stoneMesh && diamondMaterial && diamondMaterial.uniforms && diamondMaterial.uniforms.uEyePosition) {
+          let mainMesh = null;
+          stoneMesh.traverse(child => { if (child.isMesh && !mainMesh) mainMesh = child; });
+          if (mainMesh) {
+            mainMesh.updateMatrixWorld(true);
+            const invMat = new THREE.Matrix4();
+            invMat.getInverse(mainMesh.matrixWorld);
+            const eyeVec4 = new THREE.Vector4(camera.position.x, camera.position.y, camera.position.z, 1);
+            eyeVec4.applyMatrix4(invMat);
+            diamondMaterial.uniforms.uEyePosition.value.set(eyeVec4.x, eyeVec4.y, eyeVec4.z);
+          } else {
+            diamondMaterial.uniforms.uEyePosition.value.copy(camera.position);
+          }
+        }
+
+        // Authentic Blue Nile: Update uEyePosition for each melee accent diamond on prongs
+        if (headMesh) {
+          const invM = new THREE.Matrix4();
+          const eyeV = new THREE.Vector4();
+          headMesh.traverse(child => {
+            if (child.userData && child.userData.isDecorStone) {
+              child.traverse(c => {
+                if (c.isMesh && c.material && c.material.uniforms && c.material.uniforms.uEyePosition) {
+                  c.updateMatrixWorld(true);
+                  invM.getInverse(c.matrixWorld);
+                  eyeV.set(camera.position.x, camera.position.y, camera.position.z, 1.0);
+                  eyeV.applyMatrix4(invM);
+                  c.material.uniforms.uEyePosition.value.set(eyeV.x, eyeV.y, eyeV.z);
+                }
+              });
+            }
+          });
+        }
+        renderer.render(scene, camera);
+      }
+      animate();
+
+      window.addEventListener('resize', () => {
+        if (!container || !camera || !renderer) return;
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        if (w > 0 && h > 0) {
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        }
+      });
+
+      // Expose for external control & inspection
+      window.app3D = {
+        get headMaterial() { return headMaterial; },
+        get shankMaterial() { return shankMaterial; },
+        get selectedHeadMetal() { return selectedHeadMetal; },
+        get selectedBandMetal() { return selectedBandMetal; },
+        get ringGroup() { return ringGroup; },
+        get scene() { return scene; },
+        get camera() { return camera; },
+        get renderer() { return renderer; },
+        selectHeadMetal,
+        selectBandMetal,
+        selectShape,
+        update3DBandMetalMaterial,
+        update3DHeadMetalMaterial
+      };
+    }
+
+    const cachedDiamondShaders = {};
+    const diamondEnvMapCache = {};
+    const cubeTextureLoader = new THREE.CubeTextureLoader();
+
+    // Official Blue Nile diamond optical configs per cut (from production bundle module 2832)
+    const STONE_CONFIGS = {
+      RND:  { refractionIndex: 2.41, color: "e3e3e3", dispersion: 0.044, rayBounces: 4, envIntensity: 1.3, rotH: 0,   rotV: 25,  redBoost: 1,    greenBoost: 1,    blueBoost: 1,    contrast: 1 },
+      PRNC: { refractionIndex: 2.41, color: "e3e3e3", dispersion: 0.044, rayBounces: 3, envIntensity: 1.1, rotH: 0,   rotV: 90,  redBoost: 1,    greenBoost: 1,    blueBoost: 1,    contrast: 1 },
+      RAD:  { refractionIndex: 2.41, color: "e3e3e3", dispersion: 0.044, rayBounces: 4, envIntensity: 1.4, rotH: 0,   rotV: 55,  redBoost: 1,    greenBoost: 1,    blueBoost: 1,    contrast: 1 },
+      RADR: { refractionIndex: 2.41, color: "e3e3e3", dispersion: 0.044, rayBounces: 4, envIntensity: 1.4, rotH: 0,   rotV: 55,  redBoost: 1,    greenBoost: 1,    blueBoost: 1,    contrast: 1 },
+      CSH:  { refractionIndex: 2.41, color: "e3e3e3", dispersion: 0.044, rayBounces: 4, envIntensity: 1.3, rotH: 0,   rotV: 25,  redBoost: 1,    greenBoost: 1,    blueBoost: 1,    contrast: 1 },
+      EMR:  { refractionIndex: 2.41, color: "e3e3e3", dispersion: 0.044, rayBounces: 4, envIntensity: 1.3, rotH: 0,   rotV: 20,  redBoost: 1,    greenBoost: 1,    blueBoost: 1,    contrast: 1 },
+      MRQ:  { refractionIndex: 2.41, color: "e3e3e3", dispersion: 0.044, rayBounces: 4, envIntensity: 1.1, rotH: 0,   rotV: 0,   redBoost: 1,    greenBoost: 1,    blueBoost: 1,    contrast: 1 },
+      OVL:  { refractionIndex: 2.41, color: "e3e3e3", dispersion: 0.044, rayBounces: 4, envIntensity: 1.1, rotH: 180, rotV: -90, redBoost: 1,    greenBoost: 1,    blueBoost: 1,    contrast: 1 },
+      PER:  { refractionIndex: 2.41, color: "e3e3e3", dispersion: 0.044, rayBounces: 4, envIntensity: 1.1, rotH: 180, rotV: 0,   redBoost: 0.92, greenBoost: 0.92, blueBoost: 0.92, contrast: 1 },
+      HRT:  { refractionIndex: 2.41, color: "e3e3e3", dispersion: 0.044, rayBounces: 4, envIntensity: 1.2, rotH: 197, rotV: 0,   redBoost: 1,    greenBoost: 1,    blueBoost: 1,    contrast: 1 },
+      ASH:  { refractionIndex: 2.41, color: "e3e3e3", dispersion: 0.044, rayBounces: 4, envIntensity: 1.2, rotH: 90,  rotV: 77,  redBoost: 1,    greenBoost: 1,    blueBoost: 1,    contrast: 1 }
+    };
+
+    function getDiamondEnvMap(shapeStone, callback) {
+      if (diamondEnvMapCache[shapeStone]) {
+        callback(diamondEnvMapCache[shapeStone]);
+        return;
+      }
+      const p = `/cdn/ion.bluenile.com/sets/Jewelry/JewelryViewer/panoramas_13/${shapeStone}/px.webp`;
+      cubeTextureLoader.load(
+        [p, p, p, p, p, p],
+        (cubeTex) => {
+          cubeTex.magFilter = THREE.LinearFilter;
+          cubeTex.minFilter = THREE.LinearFilter;
+          cubeTex.encoding = THREE.sRGBEncoding;
+          cubeTex.needsUpdate = true;
+          diamondEnvMapCache[shapeStone] = cubeTex;
+          callback(cubeTex);
+        },
+        undefined,
+        (err) => {
+          console.warn('Failed to load cubemap for', shapeStone, err);
+          if (shapeStone !== 'RND') {
+            getDiamondEnvMap('RND', callback);
+          }
+        }
+      );
+    }
+
+    function updateDiamondMaterialForShape(shapeStone, callback) {
+      const done = () => { if (typeof callback === 'function') callback(); };
+      if (cachedDiamondShaders[shapeStone]) {
+        diamondMaterial = cachedDiamondShaders[shapeStone];
+        if (stoneMesh) stoneMesh.traverse(c => { if (c.isMesh) c.material = diamondMaterial; });
+        done();
+        return;
+      }
+
+      const cfg = STONE_CONFIGS[shapeStone] || STONE_CONFIGS.RND;
+
+      getDiamondEnvMap(shapeStone, (envMap) => {
+        Promise.all([
+          fetch(`/cdn/ion.bluenile.com/sets/Jewelry/JewelryViewer/shapes_data_06/${shapeStone}.json`).then(r => r.json()),
+          fetch('/bluenile_shader_1762_clean.glsl').then(r => r.text()),
+          fetch('/bluenile_shader_2310_clean.glsl').then(r => r.text())
+        ]).then(([shapeData, fragTemplate, vertShader]) => {
+          const floats = shapeData.b.split(' ').map(Number.parseFloat);
+          const c = [], l = [];
+          for (let i = 0; i < floats.length; i += 6) {
+            const idx = i / 6;
+            c.push(`const vec3 A_${idx} = vec3(${floats[i]}, ${floats[i+1]}, ${floats[i+2]});`);
+            c.push(`const vec3 B_${idx} = vec3(${floats[i+3]}, ${floats[i+4]}, ${floats[i+5]});`);
+            l.push(`i_aaa(A_${idx}, B_${idx}, i_bbb, i_ccc, theta, i_ddd);`);
+          }
+
+          let fragShader = fragTemplate;
+          fragShader = fragShader.replace('#INJECT(RAY_BOUNCES)', `const int uRayBounces = ${cfg.rayBounces};`);
+          fragShader = fragShader.replace('#INJECT(B)', c.join('\n'));
+          fragShader = fragShader.replace('#INJECT(C)', l.join('\n'));
+          const mirrorCheckCode = shapeData.mirrorX ?
+            'float intersectionX = rayPosition.x + localTheta * rayDirection.x;\nif(localTheta > 0.0 && intersectionX * planePoint.x >= 0.0)' :
+            '';
+          fragShader = fragShader.replace('#INJECT(MIRROR_CHECK)', mirrorCheckCode);
+
+          const rotMatrix = new THREE.Matrix4().makeRotationFromEuler(
+            new THREE.Euler(
+              Math.PI / 180 * (cfg.rotV || 0),
+              Math.PI / 180 * (cfg.rotH || 0),
+              0,
+              'XYZ'
+            )
+          );
+
+          // Pristine optical clarity (zero internal color absorption for D-color white diamond)
+          const absorption = new THREE.Vector3(0.0, 0.0, 0.0);
+          const n = cfg.refractionIndex || 2.41;
+          const s = cfg.dispersion || 0.023;
+          const refractionIndices = new THREE.Vector3(n - 0.5 * s, n, n + 0.5 * s);
+
+          const mat = new THREE.ShaderMaterial({
+            vertexShader: vertShader,
+            fragmentShader: fragShader,
+            uniforms: {
+              uEyePosition: { value: camera ? camera.position.clone() : new THREE.Vector3() },
+              uRefractionIndices: { value: refractionIndices },
+              uAbsorption: { value: absorption },
+              uEnvIntensity: { value: cfg.envIntensity },
+              uColorBoost: { value: new THREE.Vector3(cfg.redBoost, cfg.greenBoost, cfg.blueBoost) },
+              uColorContrast: { value: cfg.contrast },
+              uRayBounces: { value: cfg.rayBounces },
+              uEnvMap: { value: envMap },
+              uEnvMapRotation: { value: rotMatrix },
+              opacity: { value: 1.0 },
+              maxDistance: { value: 10.0 },
+              bloomWidth: { value: 0.5 },
+              bottomY: { value: 0.0 },
+              topY: { value: 0.0 },
+              brightness: { value: 1.0 },
+              dissolveDir: { value: new THREE.Vector3(0, 1, 0) },
+              uDissolveProgress: { value: 1.0 },
+              uDissolveEdgeWidth: { value: 0.0 },
+              uDissolveEdgeColor: { value: new THREE.Vector3(0, 0, 0) },
+              uDissolveNoiseScale: { value: 1.0 }
+            },
+            transparent: true,
+            side: THREE.DoubleSide,
+            toneMapped: false
+          });
+
+          cachedDiamondShaders[shapeStone] = mat;
+          diamondMaterial = mat;
+          if (stoneMesh) stoneMesh.traverse(c => { if (c.isMesh) c.material = diamondMaterial; });
+          done();
+        }).catch(err => {
+          console.warn('Ray-tracing diamond fallback:', err);
+          done();
+        });
+      });
+    }
+
+    function populateHeadDecorations() {
+      if (!headMesh || !decorStoneTemplate) return;
+      const rndShader = cachedDiamondShaders['RND'];
+      if (!rndShader) {
+        updateDiamondMaterialForShape('RND', () => {
+          populateHeadDecorations();
+        });
+        return;
+      }
+
+      const anchors = [];
+      headMesh.traverse(child => {
+        // Target only collar side melee anchors, NEVER MainAnchor
+        if (child.name && (child.name.includes('SIDE_Anchor') || (child.name.includes('Anchor') && !child.name.includes('MainAnchor')))) {
+          anchors.push(child);
+        }
+      });
+      anchors.forEach(anchor => {
+        while (anchor.children.length > 0) {
+          anchor.remove(anchor.children[0]);
+        }
+        const clone = decorStoneTemplate.clone(true);
+        clone.userData = { isDecorStone: true };
+        clone.traverse(c => {
+          if (c.isMesh) {
+            // Cloned authentic diamond shader instance with independent uniforms
+            const meleeMat = rndShader.clone();
+            meleeMat.uniforms = THREE.UniformsUtils.clone(rndShader.uniforms);
+            if (meleeMat.uniforms.uEnvMap && rndShader.uniforms.uEnvMap) {
+              meleeMat.uniforms.uEnvMap.value = rndShader.uniforms.uEnvMap.value;
+            }
+            if (meleeMat.uniforms.uRayBounces) meleeMat.uniforms.uRayBounces.value = 2;
+            c.material = meleeMat;
+          }
+        });
+        anchor.add(clone);
+      });
+    }
+
+    function load3DShank() {
+      if (!gltfLoader || !ringGroup) return;
+      const thisShankId = ++shankLoadCounter;
+      const shankUrl = `/cdn/ion.bluenile.com/sets/Jewelry/JewelryViewer/3D_models/Blue_Nile/Rings/BAB/Shanks/Shank_${selectedBand.num}/Shank_BNS${selectedBand.num.slice(-2)}.gltf`;
+
+      if (shankMesh) {
+        ringGroup.remove(shankMesh);
+        shankMesh = null;
+      }
+      for (let i = ringGroup.children.length - 1; i >= 0; i--) {
+        const c = ringGroup.children[i];
+        if (c.userData && c.userData.isShank) ringGroup.remove(c);
+      }
+
+      gltfLoader.load(shankUrl, (gltf) => {
+        if (thisShankId !== shankLoadCounter) return;
+        for (let i = ringGroup.children.length - 1; i >= 0; i--) {
+          const c = ringGroup.children[i];
+          if (c.userData && c.userData.isShank) ringGroup.remove(c);
+        }
+        shankMesh = gltf.scene;
+        shankMesh.userData = { isShank: true };
+        const sMat = getMetalMat(selectedBandMetal.suffix);
+        shankMesh.traverse(child => { if (child.isMesh) child.material = sMat; });
+        ringGroup.add(shankMesh);
+        update3DHud();
+      }, undefined, (err) => {
+        console.warn('Fallback to Shank_002:', err);
+        gltfLoader.load(`/cdn/ion.bluenile.com/sets/Jewelry/JewelryViewer/3D_models/Blue_Nile/Rings/BAB/Shanks/Shank_002/Shank_BNS02.gltf`, (gltf) => {
+          if (thisShankId !== shankLoadCounter) return;
+          for (let i = ringGroup.children.length - 1; i >= 0; i--) {
+            const c = ringGroup.children[i];
+            if (c.userData && c.userData.isShank) ringGroup.remove(c);
+          }
+          shankMesh = gltf.scene;
+          shankMesh.userData = { isShank: true };
+          const sMat = getMetalMat(selectedBandMetal.suffix);
+          shankMesh.traverse(child => { if (child.isMesh) child.material = sMat; });
+          ringGroup.add(shankMesh);
+          update3DHud();
+        });
+      });
+    }
+
+    function load3DHeadAndStone() {
+      if (!gltfLoader || !ringGroup) return;
+      const thisHeadId = ++headLoadCounter;
+      const thisStoneId = ++stoneLoadCounter;
+      const shapeCode = (['007', '013'].includes(selectedHead.num)) ? selectedShape.head : 'RND';
+      const headUrl = `/cdn/ion.bluenile.com/sets/Jewelry/JewelryViewer/3D_models/Blue_Nile/Rings/BAB/Heads/Head_${selectedHead.num}/${shapeCode}/Head_BNH${selectedHead.num.slice(-2)}_PC_${shapeCode}_100.gltf`;
+      const stoneUrl = `/cdn/ion.bluenile.com/sets/Jewelry/JewelryViewer/3D_models/Stones/Main/${selectedShape.stone}/${selectedShape.stone}.gltf`;
+
+      if (headMesh) {
+        ringGroup.remove(headMesh);
+        headMesh = null;
+      }
+      if (stoneMesh) {
+        ringGroup.remove(stoneMesh);
+        stoneMesh = null;
+      }
+      for (let i = ringGroup.children.length - 1; i >= 0; i--) {
+        const c = ringGroup.children[i];
+        if (c.userData && (c.userData.isHead || c.userData.isStone)) {
+          ringGroup.remove(c);
+        }
+      }
+
+      // Helper to seat the stone into the head's physical CAD MainAnchor
+      function attachStoneToHeadAnchor() {
+        if (!headMesh || !stoneMesh) return;
+        stoneMesh.traverse(c => { if (c.isMesh) c.userData.isMainStone = true; });
+        const mainAnchor = headMesh.getObjectByName('MainAnchor');
+        if (mainAnchor) {
+          while (mainAnchor.children.length > 0) {
+            mainAnchor.remove(mainAnchor.children[0]);
+          }
+          if (stoneMesh.parent && stoneMesh.parent !== mainAnchor) {
+            stoneMesh.parent.remove(stoneMesh);
+          }
+          stoneMesh.position.set(0, 0, 0);
+          stoneMesh.rotation.set(0, 0, 0);
+          const scale = CARAT_SCALES[selectedCarat] || 1.0;
+          stoneMesh.scale.set(scale, scale, scale);
+          mainAnchor.add(stoneMesh);
+        } else {
+          if (stoneMesh.parent && stoneMesh.parent !== ringGroup) {
+            stoneMesh.parent.remove(stoneMesh);
+          }
+          stoneMesh.position.set(0, 0.011344, 0);
+          const scale = CARAT_SCALES[selectedCarat] || 1.0;
+          stoneMesh.scale.set(scale, scale, scale);
+          ringGroup.add(stoneMesh);
+        }
+      }
+
+      // Load Head
+      gltfLoader.load(headUrl, (gltf) => {
+        if (thisHeadId !== headLoadCounter) return;
+        for (let i = ringGroup.children.length - 1; i >= 0; i--) {
+          const c = ringGroup.children[i];
+          if (c.userData && c.userData.isHead) ringGroup.remove(c);
+        }
+        headMesh = gltf.scene;
+        headMesh.userData = { isHead: true };
+        let connY = 0.009259;
+        if (shankMesh) {
+          const conn = shankMesh.getObjectByName('ConnectionAnchor');
+          if (conn) connY = conn.position.y;
+        }
+        headMesh.position.set(0, connY, 0);
+        const hMat = getMetalMat(selectedHeadMetal.suffix);
+        headMesh.traverse(child => { if (child.isMesh) child.material = hMat; });
+        populateHeadDecorations();
+        ringGroup.add(headMesh);
+        attachStoneToHeadAnchor();
+      }, undefined, () => {
+        // Fallback to Head_007
+        gltfLoader.load(`/cdn/ion.bluenile.com/sets/Jewelry/JewelryViewer/3D_models/Blue_Nile/Rings/BAB/Heads/Head_007/${selectedShape.head}/Head_BNH07_PC_${selectedShape.head}_100.gltf`, (gltf) => {
+          if (thisHeadId !== headLoadCounter) return;
+          for (let i = ringGroup.children.length - 1; i >= 0; i--) {
+            const c = ringGroup.children[i];
+            if (c.userData && c.userData.isHead) ringGroup.remove(c);
+          }
+          headMesh = gltf.scene;
+          headMesh.userData = { isHead: true };
+          headMesh.position.set(0, 0.009259, 0);
+          const hMatFallback = getMetalMat(selectedHeadMetal.suffix);
+          headMesh.traverse(child => { if (child.isMesh) child.material = hMatFallback; });
+          populateHeadDecorations();
+          ringGroup.add(headMesh);
+          attachStoneToHeadAnchor();
+        });
+      });
+
+      // Load Stone
+      gltfLoader.load(stoneUrl, (gltf) => {
+        if (thisStoneId !== stoneLoadCounter) return;
+        stoneMesh = gltf.scene;
+        stoneMesh.userData = { isStone: true };
+        const scale = CARAT_SCALES[selectedCarat] || 1.0;
+        stoneMesh.scale.set(scale, scale, scale);
+        stoneMesh.traverse(child => {
+          if (child.isMesh) {
+            if (child.geometry) child.geometry.computeVertexNormals();
+            child.material = diamondMaterial;
+          }
+        });
+        attachStoneToHeadAnchor();
+        update3DHud();
+        setTimeout(updateStaticImagePreview, 350);
+      });
+    }
+
+    function update3DBandMetalMaterial() {
+      const mat = getMetalMat(selectedBandMetal.suffix);
+      shankMaterial = mat;
+      if (shankMesh) shankMesh.traverse(child => { if (child.isMesh) child.material = mat; });
+      update3DHud();
+      updateStaticImagePreview();
+    }
+
+    function update3DHeadMetalMaterial() {
+      const mat = getMetalMat(selectedHeadMetal.suffix);
+      headMaterial = mat;
+      if (headMesh) headMesh.traverse(child => { if (child.isMesh && child.name !== 'Stone_RND' && !child.userData.isDecorStone) child.material = mat; });
+      update3DHud();
+      updateStaticImagePreview();
+    }
+
+    function update3DCaratScale() {
+      if (!stoneMesh) return;
+      const scale = CARAT_SCALES[selectedCarat] || 1.0;
+      stoneMesh.scale.set(scale, scale, scale);
+    }
+
+    function update3DHud() {
+      const hud = document.getElementById('hud-ring-description');
+      const mobileSpecs = document.getElementById('mobile-sticky-specs');
+      const fullText = `${selectedShape.title} Diamond (${selectedCarat} ct) • ${selectedBand.title} • ${selectedBandMetal.label}`;
+      const shortText = `${selectedCarat} ct ${selectedShape.title} • ${selectedBandMetal.label}`;
+
+      if (hud) {
+        hud.textContent = (window.innerWidth < 640) ? shortText : fullText;
+      }
+      if (mobileSpecs) {
+        mobileSpecs.textContent = shortText;
+      }
+    }
+
+    function update3DCaratScale() {
+      if (!stoneMesh) return;
+      const scale = CARAT_SCALES[selectedCarat] || 1.0;
+      stoneMesh.scale.set(scale, scale, scale);
+      update3DHud();
+    }
+
+    // ── 3D OVERLAY EVENTS & CONTROLS ─────────────────────────────────────────
+    document.getElementById('btn-autorotate').addEventListener('click', function() {
+      isAutoRotate = !isAutoRotate;
+      this.classList.toggle('active', isAutoRotate);
+    });
+
+    document.getElementById('btn-reset-view').addEventListener('click', () => {
+      if (camera && controls && ringGroup) {
+        ringGroup.rotation.set(0.48, -0.48, -0.28);
+        camera.position.set(0.0, 0.025, 0.054);
+        controls.target.set(0.002, 0.004, 0);
+        controls.update();
+        updateDiamondUniformsForCurrentView();
+      }
+    });
+
+    // ── INITIALIZE ON LOAD ───────────────────────────────────────────────────
+    renderControls();
+    // Start in 3D Mode immediately on page load!
+    setTimeout(() => {
+      init3DViewer();
+      setTimeout(updateStaticImagePreview, 500);
+    }, 100);
+  </script>
+
+  <!-- MOBILE STICKY BOTTOM ACTION BAR -->
+  <div class="mobile-sticky-bar" id="mobile-sticky-bar">
+    <div class="mobile-sticky-info">
+      <div class="mobile-sticky-price" id="mobile-sticky-price">₹1,49,600</div>
+      <div class="mobile-sticky-specs" id="mobile-sticky-specs">1 ct Round • 14K White Gold</div>
+    </div>
+    <button class="mobile-sticky-cta" onclick="document.querySelector('.btn-choose-diamond').click()">
+      <span>Choose Diamond</span>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
   </div>
-  <div class="giant" aria-hidden="true">Aiska<span class="stop">.</span></div>
-  <div class="foot-sub">
-    <span class="sig">signature jewellery</span>
-    <span class="gems">Diamonds - Gems - pearls</span>
-  </div>
-  <div class="foot-bar mono"><span>© 2027 Aiska — Vancouver, Canada · Gold, Diamond, Gemstone &amp; Pearl Jewellery</span><span>Website designed by : <a href="https://digifox.world" target="_blank" rel="noopener noreferrer" style="color:var(--gilt);text-decoration:underline">Digifox.world</a></span></div>
-</footer>
-
-<script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-
-const wrap = document.getElementById('ringCanvas');
-const scene = new THREE.Scene();
-
-const camera = new THREE.PerspectiveCamera(36, 1, 0.01, 100);
-camera.position.set(1.65, 1.55, 2.85);
-
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.35;
-wrap.appendChild(renderer.domElement);
-
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
-controls.dampingFactor = 0.06;
-controls.target.set(0, 0.35, 0);
-controls.minDistance = 1.6;
-controls.maxDistance = 5.5;
-controls.autoRotate = true;
-controls.autoRotateSpeed = 1.1;
-
-function resize() {
-  const w = wrap.clientWidth, h = wrap.clientHeight || w;
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
-  renderer.setSize(w, h, false);
-}
-resize();
-window.addEventListener('resize', resize);
-
-// Studio HDR-style environment (adapted from bluenile test_realistic_materials)
-function createStudioEnv() {
-  const c = document.createElement('canvas');
-  c.width = 1024; c.height = 512;
-  const ctx = c.getContext('2d');
-  const g = ctx.createLinearGradient(0, 0, 0, 512);
-  g.addColorStop(0, '#ffffff'); g.addColorStop(0.28, '#e8dfd4');
-  g.addColorStop(0.55, '#6a5e50'); g.addColorStop(0.85, '#1e1812'); g.addColorStop(1, '#15110c');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, 1024, 512);
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(200, 25, 624, 90);
-  ctx.fillRect(40, 120, 130, 260);
-  ctx.fillRect(854, 120, 130, 260);
-  ctx.fillStyle = '#15110c';
-  ctx.fillRect(260, 290, 504, 55);
-  [[300, 110, 18], [420, 95, 22], [512, 85, 28], [620, 95, 22], [724, 110, 18]].forEach(([x, y, r]) => {
-    const rg = ctx.createRadialGradient(x, y, 0, x, y, r);
-    rg.addColorStop(0, '#ffffff'); rg.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-  });
-  const tex = new THREE.CanvasTexture(c);
-  tex.mapping = THREE.EquirectangularReflectionMapping;
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const env = pmrem.fromEquirectangular(tex).texture;
-  pmrem.dispose(); tex.dispose();
-  return env;
-}
-
-const envMap = createStudioEnv();
-scene.environment = envMap;
-
-scene.add(new THREE.AmbientLight(0xffffff, 1.1));
-const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(4, 8, 6); scene.add(key);
-const rim = new THREE.DirectionalLight(0xfff5e4, 1.8); rim.position.set(-5, 6, -4); scene.add(rim);
-const fill = new THREE.DirectionalLight(0xffffff, 1.1); fill.position.set(0, -3, 5); scene.add(fill);
-
-const METALS = {
-  '18k-yg': { label: '18k Yellow Gold', color: 0xe6c166, roughness: 0.11, price: 0 },
-  '22k-yg': { label: '22k Yellow Gold', color: 0xebb134, roughness: 0.12, price: 450 },
-  '18k-rg': { label: '18k Rose Gold', color: 0xe2a28b, roughness: 0.11, price: 100 },
-  '14k-wg': { label: '14k White Gold', color: 0xf0f3f8, roughness: 0.09, price: -200 },
-  'plat':   { label: 'Platinum 950', color: 0xe4e8ee, roughness: 0.08, price: 650 }
-};
-
-const metalMat = new THREE.MeshStandardMaterial({
-  color: METALS['18k-yg'].color,
-  metalness: 0.96,
-  roughness: 0.11,
-  envMap,
-  envMapIntensity: 1.65
-});
-
-const diamondMat = new THREE.MeshPhysicalMaterial({
-  color: 0xffffff,
-  metalness: 0.08,
-  roughness: 0.01,
-  transmission: 0.65,
-  ior: 2.417,
-  reflectivity: 1.0,
-  clearcoat: 1.0,
-  clearcoatRoughness: 0.01,
-  flatShading: true,
-  envMap,
-  envMapIntensity: 3.4,
-  transparent: true,
-  opacity: 0.98
-});
-
-const ringGroup = new THREE.Group();
-scene.add(ringGroup);
-
-// Band (shank)
-const bandGeo = new THREE.TorusGeometry(0.82, 0.085, 32, 96);
-const bandMesh = new THREE.Mesh(bandGeo, metalMat);
-ringGroup.add(bandMesh);
-
-// Gallery / basket under center stone
-const basketGeo = new THREE.CylinderGeometry(0.24, 0.14, 0.24, 16);
-const basketMesh = new THREE.Mesh(basketGeo, metalMat);
-basketMesh.position.set(0, 0.88, 0);
-ringGroup.add(basketMesh);
-
-// 6 sculpted prongs
-const prongsGroup = new THREE.Group();
-for (let i = 0; i < 6; i++) {
-  const a = (i / 6) * Math.PI * 2;
-  const pGeo = new THREE.CylinderGeometry(0.022, 0.028, 0.34, 12);
-  const p = new THREE.Mesh(pGeo, metalMat);
-  p.position.set(Math.cos(a) * 0.25, 1.0, Math.sin(a) * 0.25);
-  p.rotation.z = -Math.cos(a) * 0.18;
-  p.rotation.x = Math.sin(a) * 0.18;
-  prongsGroup.add(p);
-}
-ringGroup.add(prongsGroup);
-
-// Center Diamond (faceted octahedral/brilliant approximation)
-function createDiamondGeo(shape) {
-  const geo = new THREE.OctahedronGeometry(0.34, 2);
-  const pos = geo.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-    if (y > 0.16) y = 0.16 + (y - 0.16) * 0.15; // flat table
-    if (y < 0) y *= 1.35; // pavilion depth
-    if (shape === 'oval') z *= 1.32;
-    else if (shape === 'pear') { z *= 1.38; if (z > 0) x *= Math.max(0.35, 1 - z * 0.85); }
-    else if (shape === 'emerald') { x = Math.sign(x) * Math.min(Math.abs(x), 0.24); z *= 1.3; }
-    else if (shape === 'cushion') { x *= 1.08; z *= 1.08; }
-    pos.setXYZ(i, x, y, z);
-  }
-  geo.computeVertexNormals();
-  return geo;
-}
-
-const stoneMesh = new THREE.Mesh(createDiamondGeo('round'), diamondMat);
-stoneMesh.position.set(0, 1.07, 0);
-ringGroup.add(stoneMesh);
-
-// Pavé side stones along the upper band
-const paveGroup = new THREE.Group();
-const sideGeo = new THREE.OctahedronGeometry(0.042, 1);
-for (let i = -8; i <= 8; i++) {
-  if (Math.abs(i) < 3) continue;
-  const a = Math.PI / 2 + i * 0.13;
-  const s = new THREE.Mesh(sideGeo, diamondMat);
-  s.position.set(Math.cos(a) * 0.905, Math.sin(a) * 0.905, 0);
-  paveGroup.add(s);
-}
-ringGroup.add(paveGroup);
-
-// Halo stones around center diamond
-const haloGroup = new THREE.Group();
-for (let i = 0; i < 16; i++) {
-  const a = (i / 16) * Math.PI * 2;
-  const h = new THREE.Mesh(sideGeo, diamondMat);
-  h.position.set(Math.cos(a) * 0.42, 1.05, Math.sin(a) * 0.42);
-  haloGroup.add(h);
-}
-haloGroup.visible = false;
-ringGroup.add(haloGroup);
-
-// State & UI
-const state = { metal: '18k-yg', shape: 'round', carat: 1.5, style: 'pave' };
-const SHAPE_NAMES = { round: 'Round Brilliant', oval: 'Oval Brilliant', pear: 'Pear Teardrop', emerald: 'Emerald Cut', cushion: 'Cushion Cut' };
-const STYLE_NAMES = { solitaire: 'Classic Solitaire', pave: 'Pavé Cathedral', halo: 'Diamond Halo' };
-const STYLE_PRICE = { solitaire: 0, pave: 650, halo: 1150 };
-
-function updatePrice() {
-  const base = Math.round(2800 + Math.pow(state.carat, 1.65) * 2100 + METALS[state.metal].price + STYLE_PRICE[state.style]);
-  document.getElementById('cfgPrice').textContent = '$' + base.toLocaleString('en-US');
-}
-
-document.getElementById('metalOpts').addEventListener('click', e => {
-  const btn = e.target.closest('[data-metal]'); if (!btn) return;
-  state.metal = btn.dataset.metal;
-  document.querySelectorAll('#metalOpts .swatch').forEach(b => b.classList.toggle('on', b === btn));
-  const m = METALS[state.metal];
-  metalMat.color.setHex(m.color);
-  metalMat.roughness = m.roughness;
-  document.getElementById('valMetal').textContent = m.label;
-  updatePrice();
-});
-
-document.getElementById('shapeOpts').addEventListener('click', e => {
-  const btn = e.target.closest('[data-shape]'); if (!btn) return;
-  state.shape = btn.dataset.shape;
-  document.querySelectorAll('#shapeOpts .opt').forEach(b => b.classList.toggle('on', b === btn));
-  stoneMesh.geometry.dispose();
-  stoneMesh.geometry = createDiamondGeo(state.shape);
-  document.getElementById('valShape').textContent = SHAPE_NAMES[state.shape];
-});
-
-document.getElementById('caratOpts').addEventListener('click', e => {
-  const btn = e.target.closest('[data-ct]'); if (!btn) return;
-  state.carat = parseFloat(btn.dataset.ct);
-  document.querySelectorAll('#caratOpts .opt').forEach(b => b.classList.toggle('on', b === btn));
-  const sc = 0.8 + (state.carat - 1) * 0.18;
-  stoneMesh.scale.set(sc, sc, sc);
-  prongsGroup.scale.set(sc, 1, sc);
-  haloGroup.scale.set(sc, 1, sc);
-  document.getElementById('valCarat').textContent = state.carat.toFixed(2) + ' ct · VVS1';
-  updatePrice();
-});
-
-document.getElementById('styleOpts').addEventListener('click', e => {
-  const btn = e.target.closest('[data-style]'); if (!btn) return;
-  state.style = btn.dataset.style;
-  document.querySelectorAll('#styleOpts .opt').forEach(b => b.classList.toggle('on', b === btn));
-  paveGroup.visible = state.style === 'pave' || state.style === 'halo';
-  haloGroup.visible = state.style === 'halo';
-  document.getElementById('valStyle').textContent = STYLE_NAMES[state.style];
-  updatePrice();
-});
-
-document.getElementById('spinBtn').addEventListener('click', function() {
-  controls.autoRotate = !controls.autoRotate;
-  this.classList.toggle('on', controls.autoRotate);
-});
-
-updatePrice();
-
-function animate() {
-  requestAnimationFrame(animate);
-  controls.update();
-  renderer.render(scene, camera);
-}
-animate();
-</script>
 </body>
 </html>
