@@ -2422,7 +2422,7 @@
     function update3DHeadMetalMaterial() {
       const mat = getMetalMat(selectedHeadMetal.suffix);
       headMaterial = mat;
-      if (headMesh) headMesh.traverse(child => { if (child.isMesh && child.name !== 'Stone_RND' && !child.userData.isDecorStone) child.material = mat; });
+      if (headMesh) headMesh.traverse(child => { if (child.isMesh && !child.userData.isMainStone && !child.userData.isDecorStone && !child.name.startsWith('Stone_')) child.material = mat; });
       update3DHud();
       updateStaticImagePreview();
     }
