@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contact Us — Aiska Signature Jewellery · Vancouver, Canada</title>
+<meta name="description" content="Contact Aiska Signature Jewellery in Vancouver, Canada — book a private diamond, gemstone, or pearl viewing or bespoke consultation.">
+<meta name="theme-color" content="#efe9e2">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/assets/policy.css">
+<style>
+.c-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem;margin-bottom:3rem}
+.c-card{padding:1.75rem;border:1px solid var(--rule);background:var(--paper-hi)}
+.c-card .p-num{color:var(--gilt);display:block;margin-bottom:.6rem}
+.c-card h3{font-family:var(--f-display);font-weight:400;font-size:1.75rem;margin:0 0 .6rem}
+.c-card p{margin:0;color:var(--ink-80);font-size:.9375rem;line-height:1.6}
+.c-form{display:grid;gap:1.1rem;padding:2rem;border:1px solid var(--rule);background:var(--paper-hi)}
+.c-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.c-field{display:flex;flex-direction:column;gap:.45rem}
+.c-field label{color:var(--ink-60)}
+.c-field input,.c-field select,.c-field textarea{width:100%;padding:.8rem .95rem;border:1px solid var(--rule);background:var(--paper);font:inherit;color:var(--ink);outline:none;transition:border-color var(--hover)}
+.c-field input:focus,.c-field select:focus,.c-field textarea:focus{border-color:var(--gilt)}
+.c-submit{justify-self:start;padding:.85rem 1.75rem;border-radius:99px;background:var(--ink);color:var(--paper);border:1px solid var(--ink);cursor:pointer;transition:background var(--hover),color var(--hover)}
+.c-submit:hover{background:var(--gilt);border-color:var(--gilt)}
+.c-msg{color:var(--gilt);min-height:1.2em}
+@media (max-width:767.98px){.c-cards,.c-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="/" aria-label="Aiska, home"><img src="/assets/logo.png" alt="Aishka Signature Jewelry"></a>
+  <nav class="links mono" aria-label="Primary">
+    <a href="/#hours">Diamond Ring</a>
+    <a href="/#shop">All Products</a>
+    <a href="/about-us.html">About Aiska</a>
+    <a href="/contact-us.html" style="background:var(--ink);color:var(--paper)">Contact Us</a>
+  </nav>
+  <a class="back-btn mono" href="/">← Back to Maison</a>
+</header>
+
+<main class="policy-wrap">
+  <div class="policy-head">
+    <span class="eyebrow mono">Private Concierge · Vancouver, Canada</span>
+    <h1>Contact <em>Us.</em></h1>
+    <p class="lede">Visit our Vancouver salon by appointment for private diamond, gemstone, and pearl viewings, bespoke ring consultations, or insured courier inquiries.</p>
+    <div class="policy-meta mono">
+      <span>Vancouver Flagship Salon</span>
+      <span>Mon–Sat · 10:00 — 19:00 PST</span>
+    </div>
+  </div>
+
+  <div class="policy-grid">
+    <div class="policy-body">
+      <div class="c-cards">
+        <div class="c-card">
+          <span class="p-num mono">01 · Flagship Salon</span>
+          <h3>Vancouver, Canada</h3>
+          <p>745 Alberni Street, Suite 402<br>Vancouver, BC V6E 1A9<br>Canada<br><br><span class="mono" style="color:var(--gilt)">By Private Appointment</span></p>
+        </div>
+        <div class="c-card">
+          <span class="p-num mono">02 · Direct Concierge</span>
+          <h3>Client Services</h3>
+          <p>concierge@aiskajewelry.ca<br><a href="tel:+919815703905">+91 98157 03905</a><br><br>Private viewings last ninety minutes and are never booked back to back.</p>
+        </div>
+      </div>
+
+      <form class="c-form" id="contactForm">
+        <span class="p-num mono" style="color:var(--gilt)">03 · Private Inquiry</span>
+        <div class="c-row">
+          <div class="c-field">
+            <label class="mono" for="cname">Full Name</label>
+            <input id="cname" type="text" required placeholder="Your name">
+          </div>
+          <div class="c-field">
+            <label class="mono" for="cemail">Email Address</label>
+            <input id="cemail" type="email" required placeholder="you@example.com">
+          </div>
+        </div>
+        <div class="c-row">
+          <div class="c-field">
+            <label class="mono" for="cinterest">Inquiry Type</label>
+            <select id="cinterest">
+              <option>Diamond Ring Viewing</option>
+              <option>Bespoke Commission</option>
+              <option>Gemstones &amp; Pearls</option>
+              <option>Order &amp; Shipping Concierge</option>
+            </select>
+          </div>
+          <div class="c-field">
+            <label class="mono" for="cphone">Telephone (Optional)</label>
+            <input id="cphone" type="tel" placeholder="+91 98157 03905">
+          </div>
+        </div>
+        <div class="c-field">
+          <label class="mono" for="cnotes">Message</label>
+          <textarea id="cnotes" rows="4" required placeholder="Share your preferred dates, ring size, or piece of interest..."></textarea>
+        </div>
+        <button class="c-submit mono" type="submit">Send to Vancouver Concierge →</button>
+        <div class="c-msg mono" id="cmsg" aria-live="polite"></div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="foot-cols">
+    <div><p class="lede">Crafted in Vancouver, <em>worn for life.</em></p></div>
+    <div><h4 class="mono">Maison</h4><a href="/about-us.html">About Aiska</a><a href="/#atelier">Atelier</a><a href="/contact-us.html">Contact Us</a></div>
+    <div><h4 class="mono">Collections</h4><a href="/#hours">Diamond Ring</a><a href="/#shop">All Products</a><a href="/jewelry-care.html">Jewelry Care</a></div>
+    <div><h4 class="mono">Policies</h4><a href="/privacy-policy.html">Privacy Policy</a><a href="/return-refund-policy.html">Return &amp; Refund</a><a href="/shipping-policy.html">Shipping Policy</a><a href="/terms-and-conditions.html">Terms &amp; Conditions</a></div>
+  </div>
+  <div class="giant" aria-hidden="true">Aiska<span class="stop">.</span></div>
+  <div class="foot-sub">
+    <span class="sig">signature jewellery</span>
+    <span class="gems">Diamonds - Gems - pearls</span>
+  </div>
+  <div class="foot-bar mono"><span>© 2027 Aiska — Vancouver, Canada · Gold, Diamond, Gemstone &amp; Pearl Jewellery</span><span>Crafted by hand.</span></div>
+</footer>
+
+<script>
+document.getElementById('contactForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  var name = document.getElementById('cname').value.trim();
+  document.getElementById('cmsg').textContent = 'Thank you, ' + name + ' — our Vancouver concierge will reply within one business day.';
+  e.target.reset();
+});
+</script>
+</body>
+</html>
