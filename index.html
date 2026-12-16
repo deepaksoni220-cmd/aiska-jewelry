@@ -155,7 +155,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .brand{left:var(--gutter);display:flex;align-items:center;gap:.75rem}
 .brand img{height:2.4rem;width:auto;display:block;transition:filter .5s var(--ease)}
 .nav.night .brand img{filter:brightness(0) invert(1)}
-.brand b{font-family:var(--f-display);font-weight:400;font-size:1.625rem;letter-spacing:-.01em;line-height:1}
+.brand b{font-family:'TAN Pearl','Bodoni Moda',var(--f-display);font-weight:400;font-size:1.85rem;letter-spacing:-.01em;line-height:1}
 .brand b em{font-style:normal;color:var(--gilt)}
 .brand span{opacity:.6}
 .links{left:50%;transform:translateX(-50%);display:flex;gap:.25rem;padding:.25rem;border-radius:99px;background:rgb(255 255 255 / .28);border:1px solid var(--rule-soft);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
@@ -174,7 +174,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .ico-btn .badge{position:absolute;top:.38rem;right:.38rem;width:.38rem;height:.38rem;border-radius:50%;background:var(--gilt);transition:transform var(--hover)}
 .ico-btn .cnt{position:absolute;top:.08rem;right:.05rem;min-width:1rem;height:1rem;padding:0 .25rem;border-radius:99px;background:var(--gilt);color:var(--cream);font-family:var(--f-mono);font-size:9px;line-height:1rem;text-align:center;display:none}
 .ico-btn .cnt.on{display:block}
-@media (max-width:767.98px){.links{display:none}.brand span{display:none}.brand img{height:1.7rem}.nav>*{top:1rem}.nav .act .lab .lg{display:none}.nav .act{padding-left:1rem}.ico-btn{width:2rem;height:2rem}.ico-btn svg{width:.95rem;height:.95rem}}
+@media (max-width:767.98px){.links{display:none}.brand span{display:none}.brand img{height:1.7rem}.brand b{font-size:1.5rem}.nav>*{top:1rem}.nav .act .lab .lg{display:none}.nav .act{padding-left:1rem}.ico-btn{width:2rem;height:2rem}.ico-btn svg{width:.95rem;height:.95rem}}
 .nav .act .lab .sm{display:none}
 @media (max-width:767.98px){.nav .act .lab .sm{display:inline}}
 /* phone menu: a ring beside the fitting pill and a full-screen panel of the same links */
@@ -570,7 +570,7 @@ html.drawer-open .drawer{transform:translateX(0)}
 <div class="cur" id="cur" aria-hidden="true"><div class="ring"></div><div class="dot"></div><div class="tag mono"></div></div>
 
 <header class="nav" id="nav">
-  <a class="brand" href="#top" aria-label="Aiska, home"><img src="assets/logo.png" alt="Aishka Signature Jewelry"></a>
+  <a class="brand" href="#top" aria-label="Aiska, home"><b>aiska</b></a>
   <nav class="links mono" aria-label="Primary">
     <a href="#top">Store</a><a href="/diamond-ring.html">Diamond Ring</a><a href="#shop">All Products</a><a href="/about-us.html">About Aiska</a><a href="/contact-us.html">Contact Us</a>
   </nav>

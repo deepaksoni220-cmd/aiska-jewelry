@@ -68,6 +68,14 @@
       font-display: swap;
       src: url('/fonts/dmmono.woff2') format('woff2');
     }
+    @font-face {
+      font-family: 'TAN Pearl';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('/fonts/tan-pearl.woff2') format('woff2'),
+           url('/fonts/tan-pearl.otf') format('opentype');
+    }
     .aiska-nav {
       position: sticky;
       top: 0;
@@ -80,6 +88,7 @@
       background: linear-gradient(to bottom, rgba(239, 233, 226, .97) 0%, rgba(239, 233, 226, .92) 75%, rgba(239, 233, 226, 0) 100%);
       border-bottom: 1px solid rgba(21, 17, 12, .1);
     }
+    .aiska-brand { font-family: 'TAN Pearl', Georgia, serif; font-weight: 400; font-size: 1.85rem; letter-spacing: -.01em; line-height: 1; color: #15110c; text-decoration: none; }
     .aiska-brand img { height: 2.15rem; width: auto; display: block; }
     .aiska-links {
       display: flex;
@@ -184,6 +193,7 @@
     @media (max-width: 900px) {
       .aiska-links { display: none; }
       .aiska-mnav { display: grid; }
+      .aiska-brand { font-size: 1.5rem; }
       .aiska-brand img { height: 1.75rem; }
     }
 
@@ -1164,7 +1174,7 @@
 
   <!-- Aiska Store Header -->
   <header class="aiska-nav">
-    <a class="aiska-brand" href="/" aria-label="Aiska, home"><img src="/assets/logo.png" alt="Aishka Signature Jewelry"></a>
+    <a class="aiska-brand" href="/" aria-label="Aiska, home">aiska</a>
     <nav class="aiska-links" aria-label="Primary">
       <a href="/">Store</a>
       <a href="/diamond-ring.html" class="on">Diamond Ring</a>
